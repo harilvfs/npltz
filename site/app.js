@@ -334,8 +334,8 @@
     applyLanguage(state.lang);setupThemeDialog();setupDialogs();setupControls();setupScrollUI();updateNepalClock();setInterval(updateNepalClock,1000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateNepalClock();});window.addEventListener('focus',updateNepalClock);
     try{
-      let response=await fetch('../calendar_data.json',{cache:'force-cache'});
-      if(!response.ok)response=await fetch('calendar_data.json',{cache:'force-cache'});
+      let response=await fetch('../calendar_data.json',{cache:'no-cache'});
+      if(!response.ok)response=await fetch('calendar_data.json',{cache:'no-cache'});
       if(!response.ok)throw new Error('Calendar data request failed');
       const data=await response.json();if(!Array.isArray(data)||!data.length)throw new Error('Calendar data is empty');
       state.years=data;state.yearIndex=new Map(data.map(y=>[y.year,y]));
