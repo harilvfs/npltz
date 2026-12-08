@@ -1,11 +1,38 @@
 
-## [unreleased]
+## [2.3.1](https://github.com/harilvfs/npltz/compare/v2.3.0...v2.3.1) - 2026-12-08
+
+
+### 🐛 Bug Fixes
+
+
+- [0f559a8](https://github.com/harilvfs/npltz/commit/0f559a856938b5470521c2e17fcab845e9f65d8c)  *(site)* Revalidate cached calendar data by @harilvfs
+
 
 
 ### ⚙️ Miscellaneous Tasks
 
 
 - [764b42f](https://github.com/harilvfs/npltz/commit/764b42f87bd4e3da5b8eff0a5424309a17a29a6d)  *(changelog)* Use git-cliff action for changelog by @harilvfs
+
+- [1336817](https://github.com/harilvfs/npltz/commit/13368178cf35608454f9e99bfa7bd8ef637cc48a)  *(deps)* Bump anyhow from 1.0.104 to 1.0.105 (#121) by @dependabot[bot] in [#121](https://github.com/harilvfs/npltz/pull/121)
+
+- [ca2c400](https://github.com/harilvfs/npltz/commit/ca2c400d84525c299c75f0d0589e26f6a7841733)  *(deps)* Bump toml from 1.2.1+spec-1.1.0 to 1.2.3+spec-1.1.0 (#120) by @dependabot[bot] in [#120](https://github.com/harilvfs/npltz/pull/120)
+
+- [ce1cde3](https://github.com/harilvfs/npltz/commit/ce1cde3e5fd8dbecd2ff822414a862e8cf2ce309)  *(deps)* Bump clap from 4.6.8 to 4.6.10 (#119) by @dependabot[bot] in [#119](https://github.com/harilvfs/npltz/pull/119)
+
+- [95562aa](https://github.com/harilvfs/npltz/commit/95562aad0bb788cf51eaf20323ead0bbcc0f33d9)  *(deps)* Bump actions/configure-pages from 5 to 6 (#118) by @dependabot[bot] in [#118](https://github.com/harilvfs/npltz/pull/118)
+
+- [d9e36d4](https://github.com/harilvfs/npltz/commit/d9e36d406e6689df0f3ad7d1b6aed30cd7d8cfda)  *(deps)* Bump actions/upload-pages-artifact from 4 to 5 (#117) by @dependabot[bot] in [#117](https://github.com/harilvfs/npltz/pull/117)
+
+- [6e2bd73](https://github.com/harilvfs/npltz/commit/6e2bd7321147d221b6b1f05107603970e36f82dc)  *(deps)* Bump actions/checkout from 6 to 7 (#116) by @dependabot[bot] in [#116](https://github.com/harilvfs/npltz/pull/116)
+
+- [5923b59](https://github.com/harilvfs/npltz/commit/5923b59f79b66cf41fe048a3a9f798f6447dde83)  *(deps)* Bump actions/deploy-pages from 4 to 5 (#115) by @dependabot[bot] in [#115](https://github.com/harilvfs/npltz/pull/115)
+
+- [fefff99](https://github.com/harilvfs/npltz/commit/fefff99908e801bcfda7c4e1fe660d375c432a42)  *(deps)* Update pin-project-lite to 0.2.19 by @harilvfs
+
+- [de9805e](https://github.com/harilvfs/npltz/commit/de9805e3e3dfa7ae0a0d84c64e9794aab776547d) Show dependency bumps in changelog by @harilvfs
+
+- [e5abb9b](https://github.com/harilvfs/npltz/commit/e5abb9b54247f8ad539d993769adb509d417169b)  *(deps)* Update serde_json to 1.0.157 by @harilvfs
 
 
 
@@ -70,6 +97,19 @@
 
 
 
+### ⚙️ Miscellaneous Tasks
+
+
+- [c3663d8](https://github.com/harilvfs/npltz/commit/c3663d800d3470de6314bef51e77ae9320a4fd4f)  *(deps)* Bump taiki-e/install-action from 2.90.3 to 2.90.5 (#104) by @dependabot[bot] in [#104](https://github.com/harilvfs/npltz/pull/104)
+
+- [c4afda9](https://github.com/harilvfs/npltz/commit/c4afda94a88bef0311295b99e52df296b7408649)  *(deps)* Bump clap from 4.6.7 to 4.6.8 (#105) by @dependabot[bot] in [#105](https://github.com/harilvfs/npltz/pull/105)
+
+- [7af09d7](https://github.com/harilvfs/npltz/commit/7af09d787d7047c0bbe3c2dc7872e3e30ad6e97f)  *(deps)* Bump clap_complete from 4.6.11 to 4.6.12 (#106) by @dependabot[bot] in [#106](https://github.com/harilvfs/npltz/pull/106)
+
+- [3e1a6d9](https://github.com/harilvfs/npltz/commit/3e1a6d9908246b3147ab9ae02006948029ff6555)  *(deps)* Bump clap_mangen from 0.3.3 to 0.3.4 (#107) by @dependabot[bot] in [#107](https://github.com/harilvfs/npltz/pull/107)
+
+
+
 ## [2.1.0](https://github.com/harilvfs/npltz/compare/v2.0.0...v2.1.0) - 2026-11-20
 
 
@@ -128,6 +168,18 @@
 
 - [d350089](https://github.com/harilvfs/npltz/commit/d35008939497691b014dcb14114e7dbdd5b22d86) Drop unused license allowances from deny.toml by @harilvfs
 
+- [d958f43](https://github.com/harilvfs/npltz/commit/d958f43525f127d5a8c6a75a269379adb1cfb352)  *(deps)* Bump serde_json from 1.0.151 to 1.0.154 (#88) by @dependabot[bot] in [#88](https://github.com/harilvfs/npltz/pull/88)
+
+- [e5c7d68](https://github.com/harilvfs/npltz/commit/e5c7d68d8594821ff06c2bedf7c19d0e7a959c7c)  *(deps)* Bump toml from 1.1.8+spec-1.1.0 to 1.2.1+spec-1.1.0 (#94) by @dependabot[bot] in [#94](https://github.com/harilvfs/npltz/pull/94)
+
+- [1a591f6](https://github.com/harilvfs/npltz/commit/1a591f6bf677f3d5216012851685b4e999f7a6af)  *(deps)* Bump crate-ci/typos from 1.51.1 to 1.52.2 (#95) by @dependabot[bot] in [#95](https://github.com/harilvfs/npltz/pull/95)
+
+- [7e29246](https://github.com/harilvfs/npltz/commit/7e2924620f9b5b7a28550f70832afabfffd5477c)  *(deps)* Bump peter-evans/create-pull-request from 8.1.1 to 8.1.3 (#96) by @dependabot[bot] in [#96](https://github.com/harilvfs/npltz/pull/96)
+
+- [28c540e](https://github.com/harilvfs/npltz/commit/28c540ed32d290715aad503b0a47ac3fadae80d7)  *(deps)* Bump taiki-e/install-action from 2.87.26 to 2.90.3 (#97) by @dependabot[bot] in [#97](https://github.com/harilvfs/npltz/pull/97)
+
+- [b00917c](https://github.com/harilvfs/npltz/commit/b00917ca20b2c903022410af333810b7a81606c5)  *(deps)* Bump actions/setup-go from 5 to 7 (#47) by @dependabot[bot] in [#47](https://github.com/harilvfs/npltz/pull/47)
+
 - [5d41f31](https://github.com/harilvfs/npltz/commit/5d41f31f15b09c729c137492a8ea7b6152b23976)  *(shellfmt)* Use stable go toolchain for shfmt@latest by @harilvfs
 
 - [6965e6a](https://github.com/harilvfs/npltz/commit/6965e6a1ed61055f1d61e473ea9eb955d0a94609)  *(deny)* Ignore RUSTSEC-2026-0543 (chrono unmaintained) by @harilvfs
@@ -171,9 +223,65 @@
 ### ⚙️ Miscellaneous Tasks
 
 
+- [34a7277](https://github.com/harilvfs/npltz/commit/34a7277c1f5eb49350e31766529bff9ac784a586)  *(deps)* Bump clap_mangen from 0.3.2 to 0.3.3 (#66) by @dependabot[bot] in [#66](https://github.com/harilvfs/npltz/pull/66)
+
+- [b7c144b](https://github.com/harilvfs/npltz/commit/b7c144bc256fdd672792b59543691b6655c48e2a)  *(deps)* Bump taiki-e/install-action from 2.85.12 to 2.86.8 (#67) by @dependabot[bot] in [#67](https://github.com/harilvfs/npltz/pull/67)
+
+- [0e9ff50](https://github.com/harilvfs/npltz/commit/0e9ff5002f4e12dd75669c5110c898629fb52c43)  *(deps)* Bump rustls version by @harilvfs
+
+- [27f6b4b](https://github.com/harilvfs/npltz/commit/27f6b4be852dca5b6bfeabaaa52366182c527d3c)  *(deps)* Bump dirs from 6.0.0 to 7.0.0 (#72) by @dependabot[bot] in [#72](https://github.com/harilvfs/npltz/pull/72)
+
+- [fe30e88](https://github.com/harilvfs/npltz/commit/fe30e88192763c7d5c53a7b1464c7ed3ce7efb76)  *(deps)* Bump clap_complete from 4.6.9 to 4.6.11 (#75) by @dependabot[bot] in [#75](https://github.com/harilvfs/npltz/pull/75)
+
+- [8fc1107](https://github.com/harilvfs/npltz/commit/8fc1107a457d8d1e0c9c321f37256dd46ca4ca87)  *(deps)* Bump clap from 4.6.6 to 4.6.7 (#76) by @dependabot[bot] in [#76](https://github.com/harilvfs/npltz/pull/76)
+
+- [2e3369e](https://github.com/harilvfs/npltz/commit/2e3369ef5dab55de55daeb23d556e077fbdc1833)  *(deps)* Bump toml from 1.1.4+spec-1.1.0 to 1.1.8+spec-1.1.0 (#77) by @dependabot[bot] in [#77](https://github.com/harilvfs/npltz/pull/77)
+
+- [7a682f2](https://github.com/harilvfs/npltz/commit/7a682f24725d21f6a06d88f11c1cb633c7f4154f)  *(deps)* Bump thiserror from 2.0.20 to 2.0.21 (#80) by @dependabot[bot] in [#80](https://github.com/harilvfs/npltz/pull/80)
+
+- [9dd0fce](https://github.com/harilvfs/npltz/commit/9dd0fce6737b4cb38764d4c1c5e3b252d8e60325)  *(deps)* Bump crate-ci/typos from 1.49.0 to 1.51.1 (#82) by @dependabot[bot] in [#82](https://github.com/harilvfs/npltz/pull/82)
+
+- [91755e9](https://github.com/harilvfs/npltz/commit/91755e91813e52a4a31d575a0a76be94f1f3ebfe)  *(deps)* Bump taiki-e/install-action from 2.86.8 to 2.87.26 (#83) by @dependabot[bot] in [#83](https://github.com/harilvfs/npltz/pull/83)
+
 - [488acde](https://github.com/harilvfs/npltz/commit/488acde16c14fd488fc974142fd886f96df7fb46) Remove llm shit by @harilvfs
 
 - [53d9742](https://github.com/harilvfs/npltz/commit/53d9742aaac694ae01d60a5d661055b0494de632)  *(docs)* Use small hiphen by @harilvfs
+
+
+
+## [1.1.7](https://github.com/harilvfs/npltz/compare/v1.1.6...v1.1.7) - 2026-08-16
+
+
+### ⚙️ Miscellaneous Tasks
+
+
+- [10e22a6](https://github.com/harilvfs/npltz/commit/10e22a6bfef8286401f5ab0f3645b75b7c880d90)  *(deps)* Bump thiserror from 2.0.18 to 2.0.19 (#48) by @dependabot[bot] in [#48](https://github.com/harilvfs/npltz/pull/48)
+
+- [ab4f047](https://github.com/harilvfs/npltz/commit/ab4f04763869e01a3fb490b297ee12fda892a479)  *(deps)* Bump serde_json from 1.0.150 to 1.0.151 (#50) by @dependabot[bot] in [#50](https://github.com/harilvfs/npltz/pull/50)
+
+- [39b35a3](https://github.com/harilvfs/npltz/commit/39b35a3c9cdec532207a3a9ac9848e6a55309ee8)  *(deps)* Bump anyhow from 1.0.103 to 1.0.104 (#52) by @dependabot[bot] in [#52](https://github.com/harilvfs/npltz/pull/52)
+
+- [f164493](https://github.com/harilvfs/npltz/commit/f1644938bd09e49d2fdfacdb1eff59d946a5fcdb)  *(deps)* Bump serde from 1.0.228 to 1.0.229 (#49) by @dependabot[bot] in [#49](https://github.com/harilvfs/npltz/pull/49)
+
+- [2ceafad](https://github.com/harilvfs/npltz/commit/2ceafadd75735208c75ed9e9f643269ea0896aa5)  *(deps)* Bump clap from 4.6.2 to 4.6.4 (#51) by @dependabot[bot] in [#51](https://github.com/harilvfs/npltz/pull/51)
+
+- [4f82679](https://github.com/harilvfs/npltz/commit/4f826791af3b191ea54d316e0d7d6cef1faa2672)  *(deps)* Bump clap_complete from 4.6.7 to 4.6.8 (#53) by @dependabot[bot] in [#53](https://github.com/harilvfs/npltz/pull/53)
+
+- [90648a7](https://github.com/harilvfs/npltz/commit/90648a773882d3d4a028a1a456680d627119ce2d)  *(deps)* Bump toml from 1.1.3+spec-1.1.0 to 1.1.4+spec-1.1.0 (#54) by @dependabot[bot] in [#54](https://github.com/harilvfs/npltz/pull/54)
+
+- [a06af5b](https://github.com/harilvfs/npltz/commit/a06af5b420553796e30ac45c5e36742527e8fa48)  *(deps)* Bump taiki-e/install-action from 2 to 2.85.4 (#55) by @dependabot[bot] in [#55](https://github.com/harilvfs/npltz/pull/55)
+
+- [7a54ad3](https://github.com/harilvfs/npltz/commit/7a54ad38725a724ccd54a19ca566829e493ab7d3)  *(deps)* Bump crate-ci/typos from 1.48.0 to 1.49.0 (#57) by @dependabot[bot] in [#57](https://github.com/harilvfs/npltz/pull/57)
+
+- [d514ae2](https://github.com/harilvfs/npltz/commit/d514ae2919ee501bd284b7cc4c848e02906ad1a6)  *(deps)* Bump taiki-e/install-action from 2.85.4 to 2.85.12 (#59) by @dependabot[bot] in [#59](https://github.com/harilvfs/npltz/pull/59)
+
+- [48e6c16](https://github.com/harilvfs/npltz/commit/48e6c16a3281ae819ca87d1922aabac705fdd73d)  *(deps)* Bump clap_mangen from 0.3.0 to 0.3.2 (#60) by @dependabot[bot] in [#60](https://github.com/harilvfs/npltz/pull/60)
+
+- [3880cbf](https://github.com/harilvfs/npltz/commit/3880cbfce9481025171144f872afede0a7b328a5)  *(deps)* Bump thiserror from 2.0.19 to 2.0.20 (#61) by @dependabot[bot] in [#61](https://github.com/harilvfs/npltz/pull/61)
+
+- [411c372](https://github.com/harilvfs/npltz/commit/411c3728420be34beaac4ebd886af34a4cbe037c)  *(deps)* Bump clap from 4.6.4 to 4.6.6 (#62) by @dependabot[bot] in [#62](https://github.com/harilvfs/npltz/pull/62)
+
+- [3f4c899](https://github.com/harilvfs/npltz/commit/3f4c899db99fe3a550779a0693f6b84dd3501fae)  *(deps)* Bump clap_complete from 4.6.8 to 4.6.9 (#63) by @dependabot[bot] in [#63](https://github.com/harilvfs/npltz/pull/63)
 
 
 
@@ -192,6 +300,8 @@
 
 - [b6fe493](https://github.com/harilvfs/npltz/commit/b6fe4931727ad84efa67686a6d8841de9bd1e556)  *(readme)* Remove initial stage warning by @harilvfs
 
+- [fc4b247](https://github.com/harilvfs/npltz/commit/fc4b247db6ca1370876511476cb04ab241b3726a)  *(deps)* Bump clap_complete from 4.6.5 to 4.6.7 (#42) by @dependabot[bot] in [#42](https://github.com/harilvfs/npltz/pull/42)
+
 - [c874f6b](https://github.com/harilvfs/npltz/commit/c874f6bf5c48eef75af7071c766050e64ae17ec6)  *(rust)* Cargo update / bump versions by @harilvfs
 
 
@@ -205,6 +315,13 @@
 - [84e2c87](https://github.com/harilvfs/npltz/commit/84e2c87859c5c943810b91ca63c0a73a5e2ecb7e) Correct calendar data errors and off-by-one date conversion bug by @harilvfs
 
 - [29d3ad5](https://github.com/harilvfs/npltz/commit/29d3ad5d1707baecfd83d8343c869e0b125da2ea) Replace calendar data with verified source and fix epoch bug by @harilvfs
+
+
+
+### ⚙️ Miscellaneous Tasks
+
+
+- [42192cd](https://github.com/harilvfs/npltz/commit/42192cddbfd45d3ce4f0cb9713bfde6f77c71175)  *(deps)* Bump crate-ci/typos from 1.47.2 to 1.48.0 (#41) by @dependabot[bot] in [#41](https://github.com/harilvfs/npltz/pull/41)
 
 
 
@@ -308,6 +425,14 @@
 
 ### ⚙️ Miscellaneous Tasks
 
+
+- [78edd7a](https://github.com/harilvfs/npltz/commit/78edd7a26921b76f876f95b852ef66e824fa70a2)  *(deps)* Bump anyhow from 1.0.102 to 1.0.103 (#26) by @dependabot[bot] in [#26](https://github.com/harilvfs/npltz/pull/26)
+
+- [df76588](https://github.com/harilvfs/npltz/commit/df76588f5bef3e220ddf86f07fe900be087ed1ee)  *(deps)* Bump toml from 0.8.23 to 1.1.2+spec-1.1.0 (#25) by @dependabot[bot] in [#25](https://github.com/harilvfs/npltz/pull/25)
+
+- [5830620](https://github.com/harilvfs/npltz/commit/58306203e337006b1de105fba8e988d6cb5489a4)  *(deps)* Bump actions/cache from 5 to 6 (#24) by @dependabot[bot] in [#24](https://github.com/harilvfs/npltz/pull/24)
+
+- [329f288](https://github.com/harilvfs/npltz/commit/329f2888f5d72554285227d75ebe297ff7a04210)  *(deps)* Bump actions/checkout from 6 to 7 (#23) by @dependabot[bot] in [#23](https://github.com/harilvfs/npltz/pull/23)
 
 - [324bf2b](https://github.com/harilvfs/npltz/commit/324bf2be01ceea3291da550bf398445f4c8bf8ec)  *(docs)* Remove defined completions dir by @harilvfs
 
@@ -573,6 +698,8 @@
 - [2f16fd5](https://github.com/harilvfs/npltz/commit/2f16fd5fc42eb615ad61e2920ee738083c007e73) Remove clock from status widget by @harilvfs
 
 - [8bcc872](https://github.com/harilvfs/npltz/commit/8bcc8725aae142e9cf7f378e91e9551db06a8647)  *(ci)* Add dependabot by @harilvfs
+
+- [4ff1590](https://github.com/harilvfs/npltz/commit/4ff159029e0df46a10fec60f2e4e08280eae20a8)  *(deps)* Bump actions/checkout from 6 to 7 (#1) by @dependabot[bot] in [#1](https://github.com/harilvfs/npltz/pull/1)
 
 - [8abd039](https://github.com/harilvfs/npltz/commit/8abd039e92aa91ed14da8e63efd26ff237f19fe3) Make default feature to false by @harilvfs
 
