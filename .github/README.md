@@ -37,7 +37,7 @@
 
 - Month view with BS dates and the matching AD dates, navigable with the keyboard.
 - Special-day highlights, including both New Years, with a celebration card on click or Enter.
-- Date conversion both ways: AD → BS and BS → AD, with one-line output for scripts, prompts and notifications.
+- Date conversion both ways: AD to BS and BS to AD, with one-line output for scripts, prompts and notifications.
 - Export BS months as `.ics` for your calendar app.
 - Nine themes: `catppuccin-mocha`, `dracula`, `everforest`, `gruvbox`, `light`, `nord`, `plain-dark`, `rose-pine`, `warm-reading`, with `NO_COLOR` support.
 - Shell completions and a man page via `npltz setup`.
@@ -220,7 +220,7 @@ See [contrib/termux/README.md](https://github.com/harilvfs/npltz/blob/main/contr
 
 npltz uses calendar data compiled into the binary at build time via `include_str!()`, so no external JSON files are needed at runtime. `calendar_data.json` holds the day count of every month for BS 1975-2100 and drives AD (English) ↔ BS (Bikram Sambat/Nepali) conversion as well as the TUI month view.
 
-The 1975-2090 table comes from the [`bikram-sambat`](https://github.com/medic/bikram-sambat) project by [medic](https://github.com/medic) — star his repo if you find it useful: <https://github.com/medic/bikram-sambat>. BS 2091-2100 extends that table from the public [`nepali-datetime`](https://github.com/amitgaru/nepali-datetime) dataset, cross-checked against other published Nepali calendar tables. The extended years are projected data, not officially issued patro dates, so treat them as provisional.
+The 1975-2090 table comes from the [`bikram-sambat`](https://github.com/medic/bikram-sambat) project by [medic](https://github.com/medic) star his repo if you find it useful: <https://github.com/medic/bikram-sambat>. BS 2091-2100 extends that table from the public [`nepali-datetime`](https://github.com/amitgaru/nepali-datetime) dataset, cross-checked against other published Nepali calendar tables. The extended years are projected data, not officially issued patro dates, so treat them as provisional.
 
 ## Contributing
 
