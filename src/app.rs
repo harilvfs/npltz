@@ -89,8 +89,56 @@ mod tests {
     fn test_build_view_creates_rows() {
         let app = test_app();
         assert!(!app.calendar_rows.is_empty());
-        assert!(app.calendar_rows.len() >= 4);
+        assert!(app.calendar_rows.len() >= 5);
         assert!(app.calendar_rows.len() <= 6);
+        assert!(app.calendar_rows.iter().all(|r| r.cells.len() == 7));
+    }
+
+    #[test]
+    fn test_build_view_fills_adjacent_month_days() {
+        let app = test_app();
+        let cells: Vec<_> = app.calendar_rows.iter().flat_map(|r| &r.cells).collect();
+        assert!(cells.iter().all(|c| c.day > 0), "adjacent days should fill every cell");
+        assert!(cells.iter().any(|c| c.adjacent));
+        assert!(cells.iter().any(|c| !c.adjacent));
+
+        let first = cells[0];
+        assert!(first.adjacent);
+        assert_eq!((first.year, first.month), (2080, 12));
+    }
+
+    #[test]
+    fn test_build_view_at_calendar_edges() {
+        let mut app = test_app();
+
+        app.view_year = BS_EPOCH_YEAR;
+        app.view_month = 1;
+        app.build_view();
+        let cells: Vec<_> = app.calendar_rows.iter().flat_map(|r| &r.cells).collect();
+        assert!(cells.iter().all(|c| c.year >= BS_EPOCH_YEAR));
+        assert!(cells.iter().all(|c| !(c.adjacent && c.year < BS_EPOCH_YEAR)));
+
+        app.view_year = calendar::BS_MAX_YEAR;
+        app.view_month = 12;
+        app.build_view();
+        let cells: Vec<_> = app.calendar_rows.iter().flat_map(|r| &r.cells).collect();
+        assert!(cells.iter().all(|c| c.year <= calendar::BS_MAX_YEAR));
+        assert!(cells.iter().all(|c| !(c.adjacent && c.year > calendar::BS_MAX_YEAR)));
+    }
+
+    #[test]
+    fn test_jump_to_adjacent_day_switches_month() {
+        let mut app = test_app();
+        let (year, month, day) = app
+            .calendar_rows
+            .iter()
+            .flat_map(|r| &r.cells)
+            .find(|c| c.adjacent)
+            .map(|c| (c.year, c.month, c.day))
+            .expect("an adjacent day");
+        app.jump_to_date(year, month, day);
+        assert_eq!((app.view_year, app.view_month), (year, month));
+        assert_eq!(app.selected_day, Some(day));
     }
 
     #[test]
@@ -309,7 +357,7 @@ mod tests {
             .calendar_rows
             .iter()
             .flat_map(|r| &r.cells)
-            .find(|c| c.day == 1)
+            .find(|c| !c.adjacent && c.day == 1)
             .and_then(|c| c.special);
         assert_eq!(new_year, Some(crate::calendar::SpecialDay::NepaliNewYear));
 
@@ -319,7 +367,7 @@ mod tests {
             .calendar_rows
             .iter()
             .flat_map(|r| &r.cells)
-            .find(|c| c.day == 30)
+            .find(|c| !c.adjacent && c.day == 30)
             .and_then(|c| c.special);
         assert_eq!(birthday, Some(crate::calendar::SpecialDay::DeveloperBirthday));
     }
@@ -385,6 +433,9 @@ pub struct App {
 
 pub struct CalendarCell {
     pub day:            u32,
+    pub year:           i32,
+    pub month:          u32,
+    pub adjacent:       bool,
     pub is_today:       bool,
     pub is_saturday:    bool,
     pub is_sunday:      bool,
@@ -722,18 +773,33 @@ impl App {
         }
     }
 
+    pub fn jump_to_date(&mut self, year: i32, month: u32, day: u32) {
+        if !(BS_EPOCH_YEAR..=calendar::BS_MAX_YEAR).contains(&year) || !(1..=12).contains(&month) {
+            return;
+        }
+        if get_days_in_month(year, month).is_none_or(|days| day == 0 || day > days) {
+            return;
+        }
+        self.view_year = year;
+        self.view_month = month;
+        self.selected_day = Some(day);
+        self.cursor = true;
+        self.build_view();
+        log::Log::info(&format!("Jump to {year}/{month}/{day}"));
+    }
+
     pub fn update_hover(&mut self, row_idx: usize, col_idx: usize) {
         if let Some(row) = self.calendar_rows.get(row_idx)
             && let Some(cell) = row.cells.get(col_idx)
         {
-            if cell.day == 0 {
+            if cell.day == 0 || cell.adjacent {
                 self.hover_bs_day = None;
                 self.hover_ad_date = None;
                 return;
             }
             let day = cell.day;
             self.hover_bs_day = Some(day);
-            if let Some(ad) = calendar::bs_to_ad(self.view_year, self.view_month, day) {
+            if let Some(ad) = calendar::bs_to_ad(cell.year, cell.month, day) {
                 self.hover_ad_date = Some(ad.format("%A, %B %d, %Y").to_string());
             } else {
                 self.hover_ad_date = None;
@@ -862,62 +928,85 @@ impl App {
         self.ad_range_str =
             format!("{} - {}", ad_start.format("%b %d"), ad_end.format("%b %d, %Y"),);
 
-        let mut rows: Vec<CalendarRow> = Vec::new();
-        let mut current_cells: Vec<CalendarCell> = Vec::new();
+        let (prev_year, prev_month) = if self.view_month == 1 {
+            (self.view_year - 1, 12)
+        } else {
+            (self.view_year, self.view_month - 1)
+        };
+        let prev_days = if prev_year >= BS_EPOCH_YEAR {
+            get_days_in_month(prev_year, prev_month).unwrap_or(0)
+        } else {
+            0
+        };
+        let (next_year, next_month) = if self.view_month == 12 {
+            (self.view_year + 1, 1)
+        } else {
+            (self.view_year, self.view_month + 1)
+        };
+        let next_days = if next_year <= calendar::BS_MAX_YEAR {
+            get_days_in_month(next_year, next_month).unwrap_or(0)
+        } else {
+            0
+        };
 
-        for _ in 0..start_wd {
-            let col = current_cells.len();
-            current_cells.push(CalendarCell {
-                day:            0,
-                is_today:       false,
-                is_saturday:    col % 7 == 6,
-                is_sunday:      col.is_multiple_of(7),
-                is_goto_target: false,
-                special:        None,
-                ad_day:         0,
-            });
-        }
+        let weeks = (start_wd + days as usize).div_ceil(7).clamp(5, 6);
+        let mut rows: Vec<CalendarRow> = Vec::with_capacity(weeks);
 
-        for day in 1..=days {
-            let ad_date = ad_start + chrono::Duration::days((day - 1) as i64);
-            let is_today = self.today_key.is_some_and(|(ty, tm, td)| {
-                ty == self.view_year && tm == self.view_month && td == day
-            });
-            let is_goto_target = self.goto_date_key.is_some_and(|(gy, gm, gd)| {
-                gy == self.view_year && gm == self.view_month && gd == day
-            });
-            let col = current_cells.len();
-            let is_saturday = col % 7 == 6;
-            let is_sunday = col.is_multiple_of(7);
-            current_cells.push(CalendarCell {
-                day,
-                is_today,
-                is_saturday,
-                is_sunday,
-                is_goto_target,
-                special: calendar::special_day(self.view_year, self.view_month, day),
-                ad_day: ad_date.day(),
-            });
+        for week in 0..weeks {
+            let mut cells: Vec<CalendarCell> = Vec::with_capacity(7);
+            for col in 0..7 {
+                let offset = (week * 7 + col) as i64 - start_wd as i64 + 1;
 
-            if current_cells.len() == 7 {
-                rows.push(CalendarRow { cells: std::mem::take(&mut current_cells) });
-            }
-        }
+                let (year, month, day, adjacent) = if offset < 1 {
+                    if prev_days == 0 {
+                        (self.view_year, self.view_month, 0, false)
+                    } else {
+                        (prev_year, prev_month, (prev_days as i64 + offset) as u32, true)
+                    }
+                } else if offset > days as i64 {
+                    if next_days == 0 {
+                        (self.view_year, self.view_month, 0, false)
+                    } else {
+                        (next_year, next_month, (offset - days as i64) as u32, true)
+                    }
+                } else {
+                    (self.view_year, self.view_month, offset as u32, false)
+                };
 
-        if !current_cells.is_empty() {
-            while current_cells.len() < 7 {
-                let col = current_cells.len();
-                current_cells.push(CalendarCell {
-                    day:            0,
-                    is_today:       false,
-                    is_saturday:    col % 7 == 6,
-                    is_sunday:      col.is_multiple_of(7),
-                    is_goto_target: false,
-                    special:        None,
-                    ad_day:         0,
+                let in_view = !adjacent && day > 0;
+                let is_today = in_view
+                    && self.today_key.is_some_and(|(ty, tm, td)| {
+                        ty == self.view_year && tm == self.view_month && td == day
+                    });
+                let is_goto_target = in_view
+                    && self.goto_date_key.is_some_and(|(gy, gm, gd)| {
+                        gy == self.view_year && gm == self.view_month && gd == day
+                    });
+                let special = if in_view {
+                    calendar::special_day(self.view_year, self.view_month, day)
+                } else {
+                    None
+                };
+                let ad_day = if day > 0 {
+                    calendar::bs_to_ad(year, month, day).map_or(0, |d| d.day())
+                } else {
+                    0
+                };
+
+                cells.push(CalendarCell {
+                    day,
+                    year,
+                    month,
+                    adjacent,
+                    is_today,
+                    is_saturday: col == 6,
+                    is_sunday: col == 0,
+                    is_goto_target,
+                    special,
+                    ad_day,
                 });
             }
-            rows.push(CalendarRow { cells: current_cells });
+            rows.push(CalendarRow { cells });
         }
 
         self.calendar_rows = rows;

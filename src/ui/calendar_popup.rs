@@ -2,7 +2,7 @@ use crate::app::App;
 use crate::calendar;
 use chrono::{Datelike, FixedOffset, Utc};
 
-use super::{Mode, calendar_layout, day_labels, fit_spans};
+use super::{Mode, calendar_layout, day_labels, fit_spans, grid_rule};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
@@ -17,7 +17,8 @@ fn nepal_now() -> chrono::DateTime<FixedOffset> {
 }
 
 pub fn render(frame: &mut Frame, area: Rect, app: &App, mode: Mode) {
-    let layout = calendar_layout(area, mode, app.show_ad_rows);
+    let weeks = app.calendar_rows.len().max(1) as u16;
+    let layout = calendar_layout(area, mode, app.show_ad_rows, weeks);
 
     frame.render_widget(Clear, area);
 
@@ -39,7 +40,7 @@ pub fn render(frame: &mut Frame, area: Rect, app: &App, mode: Mode) {
     if let Some(status) = layout.status {
         frame.render_widget(Paragraph::new(status_line(app, status.width)), status);
     }
-    render_header(frame, layout.header, app, layout.cell_w);
+    render_header(frame, layout.header, app, &layout);
     render_grid(frame, layout.grid, app, &layout);
 
     if let Some(detail) = layout.detail {
@@ -178,28 +179,38 @@ fn render_title(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_widget(Paragraph::new(line), area);
 }
 
-fn render_header(frame: &mut Frame, area: Rect, app: &App, cell_w: u16) {
+fn render_header(frame: &mut Frame, area: Rect, app: &App, layout: &super::CalendarLayout) {
     let hdr = Style::default().fg(app.theme.secondary).add_modifier(Modifier::BOLD);
     let sat_hdr = Style::default().fg(app.theme.error).add_modifier(Modifier::BOLD);
+    let sep = layout.grid_sep as usize;
+    let cell_w = layout.cell_w as usize;
 
-    let spans: Vec<Span> = day_labels(cell_w)
-        .iter()
-        .enumerate()
-        .map(|(i, &name)| {
-            let s = format!("{:^w$}", name, w = cell_w as usize);
-            if i == 6 { Span::styled(s, sat_hdr) } else { Span::styled(s, hdr) }
-        })
-        .collect();
+    let mut spans: Vec<Span> = Vec::new();
+    for (i, &name) in day_labels(layout.cell_w).iter().enumerate() {
+        let s = format!("{:^w$}", name, w = cell_w);
+        if i == 6 {
+            spans.push(Span::styled(s, sat_hdr));
+        } else {
+            spans.push(Span::styled(s, hdr));
+        }
+        if sep > 0 && i < 6 {
+            spans.push(Span::raw(" ".repeat(sep)));
+        }
+    }
 
     frame.render_widget(Paragraph::new(Line::from(spans)).alignment(Alignment::Center), area);
 }
 
 fn render_grid(frame: &mut Frame, area: Rect, app: &App, layout: &super::CalendarLayout) {
     let cell_w = layout.cell_w as usize;
+    let sep = layout.grid_sep as usize;
     let focus = app.focus_day();
 
+    let grid_style = Style::default().fg(app.theme.secondary).add_modifier(Modifier::DIM);
     let ad_style =
         Style::default().fg(app.theme.secondary).add_modifier(Modifier::DIM | Modifier::ITALIC);
+    let adjacent_style = Style::default().fg(app.theme.fg).add_modifier(Modifier::DIM);
+    let adjacent_ad_style = adjacent_style.add_modifier(Modifier::ITALIC);
     let sat_style = Style::default().fg(app.theme.error);
     let sun_style = Style::default().fg(app.theme.warning).add_modifier(Modifier::BOLD);
     let plain_style = Style::default().fg(app.theme.fg);
@@ -211,44 +222,57 @@ fn render_grid(frame: &mut Frame, area: Rect, app: &App, layout: &super::Calenda
     let special_ad_style = special_style.add_modifier(Modifier::ITALIC);
 
     let mut grid_lines: Vec<Line> = Vec::new();
-    for row in &app.calendar_rows {
+    for (row_idx, row) in app.calendar_rows.iter().enumerate() {
+        if row_idx > 0 {
+            grid_lines.push(grid_rule(cell_w, sep, grid_style));
+        }
+
         let mut bs_spans = Vec::new();
         let mut ad_spans = Vec::new();
 
-        for cell in &row.cells {
+        for (col_idx, cell) in row.cells.iter().enumerate() {
             let marker = if cell.special.is_some() && cell_w >= 3 { "*" } else { "" };
             let day_s = format!("{:^w$}", format!("{}{marker}", cell.day), w = cell_w);
             let ad_s = format!("{:^w$}", cell.ad_day, w = cell_w);
 
             if cell.day == 0 {
-                let blank = " ".repeat(cell_w);
-                bs_spans.push(Span::raw(blank.clone()));
-                ad_spans.push(Span::raw(blank));
-                continue;
+                bs_spans.push(Span::raw(" ".repeat(cell_w)));
+                if layout.show_ad {
+                    ad_spans.push(Span::raw(" ".repeat(cell_w)));
+                }
+            } else {
+                let (bs_style, ad_cell_style) = if cell.adjacent {
+                    (adjacent_style, adjacent_ad_style)
+                } else if cell.is_today {
+                    (app.theme.hl(), app.theme.hl().add_modifier(Modifier::ITALIC))
+                } else if cell.is_goto_target {
+                    (
+                        Style::default().fg(app.theme.primary).add_modifier(Modifier::BOLD),
+                        Style::default().fg(app.theme.primary).add_modifier(Modifier::ITALIC),
+                    )
+                } else if focus == Some(cell.day) {
+                    (app.theme.hl_soft(), app.theme.hl_soft().add_modifier(Modifier::ITALIC))
+                } else if cell.special.is_some() {
+                    (special_style, special_ad_style)
+                } else if cell.is_saturday {
+                    (sat_style, ad_style)
+                } else if cell.is_sunday {
+                    (sun_style, ad_style)
+                } else {
+                    (plain_style, ad_style)
+                };
+
+                bs_spans.push(Span::styled(day_s, bs_style));
+                if layout.show_ad {
+                    ad_spans.push(Span::styled(ad_s, ad_cell_style));
+                }
             }
 
-            let (bs_style, ad_cell_style) = if cell.is_today {
-                (app.theme.hl(), app.theme.hl().add_modifier(Modifier::ITALIC))
-            } else if cell.is_goto_target {
-                (
-                    Style::default().fg(app.theme.primary).add_modifier(Modifier::BOLD),
-                    Style::default().fg(app.theme.primary).add_modifier(Modifier::ITALIC),
-                )
-            } else if focus == Some(cell.day) {
-                (app.theme.hl_soft(), app.theme.hl_soft().add_modifier(Modifier::ITALIC))
-            } else if cell.special.is_some() {
-                (special_style, special_ad_style)
-            } else if cell.is_saturday {
-                (sat_style, ad_style)
-            } else if cell.is_sunday {
-                (sun_style, ad_style)
-            } else {
-                (plain_style, ad_style)
-            };
-
-            bs_spans.push(Span::styled(day_s, bs_style));
-            if layout.show_ad {
-                ad_spans.push(Span::styled(ad_s, ad_cell_style));
+            if sep > 0 && col_idx < 6 {
+                bs_spans.push(Span::styled("\u{2502}", grid_style));
+                if layout.show_ad {
+                    ad_spans.push(Span::styled("\u{2502}", grid_style));
+                }
             }
         }
 
