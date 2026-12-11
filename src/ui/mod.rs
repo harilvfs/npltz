@@ -9,11 +9,7 @@ use crate::app::{App, AppMode};
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::text::Span;
-
-/// Grid rows: two per week when AD dates are shown, one otherwise.
-const GRID_ROWS_AD: u16 = 12;
-const GRID_ROWS_PLAIN: u16 = 6;
+use ratatui::text::{Line, Span};
 
 const SIDEBAR_WIDTH: u16 = 30;
 
@@ -49,11 +45,12 @@ pub(crate) struct CalendarLayout {
     pub keys:     Option<Rect>,
     pub show_ad:  bool,
     pub cell_w:   u16,
+    pub grid_sep: u16,
     /// X of the first day cell: the grid is drawn centred inside `grid`.
     pub grid_x:   u16,
 }
 
-pub(crate) fn calendar_layout(area: Rect, mode: Mode, want_ad: bool) -> CalendarLayout {
+pub(crate) fn calendar_layout(area: Rect, mode: Mode, want_ad: bool, weeks: u16) -> CalendarLayout {
     let bordered = mode != Mode::Narrow && area.width >= 2 && area.height >= 2;
     let inner = if bordered {
         Rect {
@@ -85,8 +82,12 @@ pub(crate) fn calendar_layout(area: Rect, mode: Mode, want_ad: bool) -> Calendar
     let fixed: u16 = 1 + u16::from(sidebar.is_none()) + 1; // title, status, header
     let avail = content.height.saturating_sub(fixed);
 
-    let show_ad = want_ad && avail >= GRID_ROWS_AD + after_total;
-    let grid_rows = if show_ad { GRID_ROWS_AD } else { GRID_ROWS_PLAIN.min(avail) };
+    let weeks = weeks.clamp(1, 6);
+    let rows_ad = weeks * 2 + weeks.saturating_sub(1);
+    let rows_plain = weeks + weeks.saturating_sub(1);
+
+    let show_ad = want_ad && avail >= rows_ad + after_total;
+    let grid_rows = if show_ad { rows_ad } else { rows_plain.min(avail) };
     let after = avail.saturating_sub(grid_rows).min(after_total);
 
     let has_detail = after >= 1;
@@ -124,8 +125,9 @@ pub(crate) fn calendar_layout(area: Rect, mode: Mode, want_ad: bool) -> Calendar
         height: 1,
     });
 
-    let cell_w = if grid.width >= 7 { (grid.width / 7).min(12) } else { 1 };
-    let grid_width = cell_w * 7;
+    let grid_sep = if grid.width >= 13 { 1 } else { 0 };
+    let cell_w = if grid.width >= 7 { ((grid.width - grid_sep * 6) / 7).clamp(1, 10) } else { 1 };
+    let grid_width = cell_w * 7 + grid_sep * 6;
     let grid_x = grid.x + grid.width.saturating_sub(grid_width) / 2;
 
     CalendarLayout {
@@ -140,6 +142,7 @@ pub(crate) fn calendar_layout(area: Rect, mode: Mode, want_ad: bool) -> Calendar
         keys,
         show_ad,
         cell_w,
+        grid_sep,
         grid_x,
     }
 }
@@ -262,6 +265,17 @@ pub(crate) fn day_labels(cell_w: u16) -> [&'static str; 7] {
     }
 }
 
+pub(crate) fn grid_rule(cell_w: usize, sep: usize, style: Style) -> Line<'static> {
+    let mut spans: Vec<Span> = Vec::new();
+    for i in 0..7 {
+        spans.push(Span::styled("\u{2500}".repeat(cell_w), style));
+        if sep > 0 && i < 6 {
+            spans.push(Span::styled("\u{253C}", style));
+        }
+    }
+    Line::from(spans)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -287,23 +301,23 @@ mod tests {
 
     #[test]
     fn test_wide_layout_has_sidebar_and_ad_rows() {
-        let l = calendar_layout(rect(100, 30), Mode::Wide, true);
+        let l = calendar_layout(rect(100, 30), Mode::Wide, true, 6);
         assert!(l.bordered);
         assert!(l.sidebar.is_some());
         assert!(l.show_ad);
         assert!(l.nav.is_some() && l.keys.is_some() && l.detail.is_some());
-        assert_eq!(l.grid.height, 12);
+        assert_eq!(l.grid.height, 17);
         assert!(bottom(&l) <= 30);
     }
 
     #[test]
     fn test_narrow_layout_drops_chrome_when_short() {
         // A typical phone with the keyboard open: 45x16.
-        let l = calendar_layout(rect(45, 16), Mode::Narrow, true);
+        let l = calendar_layout(rect(45, 16), Mode::Narrow, true, 6);
         assert!(!l.bordered);
         assert!(l.sidebar.is_none());
         assert!(!l.show_ad);
-        assert_eq!(l.grid.height, 6);
+        assert_eq!(l.grid.height, 11);
         assert!(l.nav.is_none());
         assert!(l.detail.is_some() && l.keys.is_some());
         assert!(bottom(&l) <= 16);
@@ -311,17 +325,17 @@ mod tests {
 
     #[test]
     fn test_narrow_layout_shows_ad_rows_when_tall() {
-        let l = calendar_layout(rect(45, 30), Mode::Narrow, true);
+        let l = calendar_layout(rect(45, 30), Mode::Narrow, true, 6);
         assert!(l.show_ad);
-        assert_eq!(l.grid.height, 12);
+        assert_eq!(l.grid.height, 17);
         assert!(bottom(&l) <= 30);
     }
 
     #[test]
     fn test_ad_rows_disabled_by_user() {
-        let l = calendar_layout(rect(100, 40), Mode::Wide, false);
+        let l = calendar_layout(rect(100, 40), Mode::Wide, false, 6);
         assert!(!l.show_ad);
-        assert_eq!(l.grid.height, 6);
+        assert_eq!(l.grid.height, 11);
     }
 
     #[test]
@@ -330,7 +344,7 @@ mod tests {
             for h in [5u16, 8, 12, 16, 20, 24, 40] {
                 let area = rect(w, h);
                 let mode = layout_mode(area);
-                let l = calendar_layout(area, mode, true);
+                let l = calendar_layout(area, mode, true, 6);
                 assert!(bottom(&l) <= h, "overflow at {w}x{h}: bottom {}", bottom(&l));
                 assert!(l.grid.x + l.grid.width <= w.max(1));
             }
@@ -339,8 +353,8 @@ mod tests {
 
     #[test]
     fn test_cell_width_fits_grid() {
-        let l = calendar_layout(rect(45, 30), Mode::Narrow, true);
-        assert!(l.cell_w * 7 <= l.grid.width);
+        let l = calendar_layout(rect(45, 30), Mode::Narrow, true, 6);
+        assert!(l.cell_w * 7 + l.grid_sep * 6 <= l.grid.width);
         assert!(l.cell_w >= 1);
     }
 
@@ -432,6 +446,37 @@ mod tests {
                 app.build_view();
             }
             app.cursor_start();
+            terminal.draw(|frame| render(frame, &mut app)).unwrap();
+
+            let buf = terminal.backend().buffer();
+            println!("+{}+", "-".repeat(w as usize));
+            for y in 0..buf.area.height {
+                let mut row = String::new();
+                for x in 0..buf.area.width {
+                    row.push_str(buf[(x, y)].symbol());
+                }
+                println!("|{row}|");
+            }
+            println!("+{}+\n", "-".repeat(w as usize));
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn dump_year_overview() {
+        use ratatui::Terminal;
+        use ratatui::backend::TestBackend;
+
+        for (w, h) in [(100u16, 30u16), (100, 40), (120, 40), (160, 50), (80, 24)] {
+            let mut terminal = Terminal::new(TestBackend::new(w, h)).unwrap();
+            let mut app = App::new_test("catppuccin-mocha");
+            app.update();
+            if let Some((y, _m, _)) = app.today_key {
+                app.view_year = y;
+                app.view_month = 8;
+                app.build_view();
+            }
+            app.mode = AppMode::YearOverview;
             terminal.draw(|frame| render(frame, &mut app)).unwrap();
 
             let buf = terminal.backend().buffer();

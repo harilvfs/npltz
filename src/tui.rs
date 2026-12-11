@@ -263,12 +263,22 @@ fn cell_at(layout: &ui::CalendarLayout, x: u16, y: u16) -> Option<(usize, usize)
     }
     // The grid is centred in its rect, so measure from the first cell, not the edge.
     let rel_x = x.checked_sub(layout.grid_x)?;
-    let col = (rel_x / layout.cell_w) as usize;
+    let stride_x = layout.cell_w + layout.grid_sep;
+    let col = (rel_x / stride_x) as usize;
     if col >= 7 {
         return None;
     }
-    let row_step = if layout.show_ad { 2 } else { 1 };
-    let row = ((y - layout.grid.y) / row_step) as usize;
+    if layout.grid_sep > 0 && rel_x % stride_x >= layout.cell_w {
+        return None;
+    }
+
+    let block = if layout.show_ad { 2 } else { 1 };
+    let stride_y = block + 1;
+    let rel_y = y.checked_sub(layout.grid.y)?;
+    let row = (rel_y / stride_y) as usize;
+    if rel_y % stride_y >= block {
+        return None;
+    }
     Some((row, col))
 }
 
@@ -279,18 +289,27 @@ fn handle_mouse(app: &mut App, mouse: MouseEvent) {
 
     match app.mode {
         AppMode::Normal => {
-            let layout = ui::calendar_layout(area, mode, app.show_ad_rows);
+            let weeks = app.calendar_rows.len().max(1) as u16;
+            let layout = ui::calendar_layout(area, mode, app.show_ad_rows, weeks);
             match mouse.kind {
                 MouseEventKind::Down(crossterm::event::MouseButton::Left) => {
                     if let Some((row, col)) = cell_at(&layout, mouse.column, mouse.row) {
+                        let target = app
+                            .calendar_rows
+                            .get(row)
+                            .and_then(|r| r.cells.get(col))
+                            .map(|c| (c.day, c.year, c.month, c.adjacent));
                         // Clicking a day pins it, like Tab.
-                        if let Some(cell) =
-                            app.calendar_rows.get(row).and_then(|r| r.cells.get(col))
-                            && cell.day > 0
+                        if let Some((day, year, month, adjacent)) = target
+                            && day > 0
                         {
-                            app.cursor = true;
-                            app.selected_day = Some(cell.day);
-                            app.open_special_day();
+                            if adjacent {
+                                app.jump_to_date(year, month, day);
+                            } else {
+                                app.cursor = true;
+                                app.selected_day = Some(day);
+                                app.open_special_day();
+                            }
                         }
                     } else if let Some(nav) = layout.nav
                         && contains(nav, mouse.column, mouse.row)
@@ -397,21 +416,22 @@ mod tests {
     #[test]
     fn cell_at_accounts_for_centred_grid() {
         let area = Rect::new(0, 0, 120, 40);
-        let layout = ui::calendar_layout(area, ui::Mode::Wide, false);
+        let layout = ui::calendar_layout(area, ui::Mode::Wide, false, 6);
 
-        let last_col_x = layout.grid_x + layout.cell_w * 6;
+        let stride = layout.cell_w + layout.grid_sep;
+        let last_col_x = layout.grid_x + stride * 6;
         let (row, col) = cell_at(&layout, last_col_x + 1, layout.grid.y).expect("hit");
         assert_eq!(col, 6, "far right of the grid must be Saturday");
         assert_eq!(row, 0);
 
         assert!(cell_at(&layout, layout.grid_x.saturating_sub(1), layout.grid.y).is_none());
 
-        let past_grid = layout.grid_x + layout.cell_w * 7;
+        let past_grid = layout.grid_x + layout.cell_w * 7 + layout.grid_sep * 6;
         if past_grid < layout.grid.x + layout.grid.width {
             assert!(cell_at(&layout, past_grid, layout.grid.y).is_none());
         }
 
-        let ad_layout = ui::calendar_layout(area, ui::Mode::Wide, true);
+        let ad_layout = ui::calendar_layout(area, ui::Mode::Wide, true, 6);
         if ad_layout.show_ad {
             let (_, col) =
                 cell_at(&ad_layout, ad_layout.grid_x, ad_layout.grid.y + 3).expect("hit");
@@ -420,9 +440,22 @@ mod tests {
     }
 
     #[test]
+    fn cell_at_skips_grid_lines() {
+        let area = Rect::new(0, 0, 120, 40);
+        let layout = ui::calendar_layout(area, ui::Mode::Wide, false, 6);
+        assert_eq!(layout.grid_sep, 1);
+
+        let vertical = layout.grid_x + layout.cell_w;
+        assert!(cell_at(&layout, vertical, layout.grid.y).is_none());
+
+        let horizontal = layout.grid.y + 1;
+        assert!(cell_at(&layout, layout.grid_x, horizontal).is_none());
+    }
+
+    #[test]
     fn cell_at_on_narrow_screen() {
         let area = Rect::new(0, 0, 45, 16);
-        let layout = ui::calendar_layout(area, ui::Mode::Narrow, false);
+        let layout = ui::calendar_layout(area, ui::Mode::Narrow, false, 6);
         let (row, col) = cell_at(&layout, layout.grid_x, layout.grid.y).expect("hit");
         assert_eq!((row, col), (0, 0));
     }
