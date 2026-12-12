@@ -31,15 +31,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Preview the npltz browser calendar locally.")
+    parser = argparse.ArgumentParser(description="Preview the npltz website locally.")
     parser.add_argument("port", nargs="?", type=int, default=8000)
     parser.add_argument("-n", "--no-open", action="store_true", help="do not open a browser")
     args = parser.parse_args()
 
     if not SITE.is_dir():
         sys.exit("site/ not found next to serve.py")
-    if not (ROOT / "calendar_data.json").is_file():
-        sys.exit("calendar_data.json not found next to serve.py")
     if not 1 <= args.port <= 65535:
         sys.exit("port must be between 1 and 65535")
 
@@ -55,7 +53,7 @@ def main():
     )
 
     print(
-        f"\n  npltz calendar preview\n  serving  {SITE}\n  open     {url}\n"
+        f"\n  npltz website preview\n  serving  {SITE}\n  open     {url}\n"
         "  stop     Ctrl+C\n  refresh  Ctrl+Shift+R if edits do not show\n",
         flush=True,
     )

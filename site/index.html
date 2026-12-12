@@ -4,68 +4,382 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1e1e2e">
-  <meta name="description" content="Browse the Nepali Bikram Sambat calendar in your browser. An interactive, terminal-inspired calendar from npltz.">
-  <title>npltz - Nepali calendar</title>
+  <meta name="description" content="npltz is a free, open-source, keyboard-driven Nepali calendar (Bikram Sambat) for the terminal. Convert dates, export months and browse BS dates with their AD matches, fully offline.">
+  <title>npltz · Nepali calendar in your terminal</title>
   <link rel="icon" href="terminal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script>try{const t=localStorage.getItem('npltz-web-theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('npltz-web-lang');if(l==='ne')document.documentElement.lang='ne'}catch{}</script>
 </head>
 <body>
-  <a class="skip" href="#calendar" data-i18n="skip">Skip to calendar</a>
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="npltz home"><svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="3.5" width="27" height="25" rx="6"/><path d="m9 12 4.2 3.6L9 19.2M17 19.2h6"/></svg><span>npltz</span></a>
-    <nav><a href="#calendar" data-i18n="navCalendar">Calendar</a><a href="#about" data-i18n="navAbout">About</a><a class="github-link" href="https://github.com/harilvfs/npltz"><svg class="github-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.06c-3.06.67-3.71-1.3-3.71-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.69.08-.68.08-.68 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.92.1-.72.38-1.2.7-1.48-2.45-.28-5.02-1.23-5.02-5.45 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.9 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.01-1.13 3.01-1.13.6 1.5.23 2.62.12 2.9.7.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.44.4.35.75 1.02.75 2.06v3.05c0 .29.2.64.76.53A11 11 0 0 0 12 .9Z"/></svg><span data-i18n="navGithub">GitHub</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a></nav>
-    <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="language"><span class="language-indicator" aria-hidden="true"></span><button type="button" data-language="en" aria-pressed="true">EN</button><button type="button" data-language="ne" aria-pressed="false">नेपाली</button></div><button class="icon-button theme-trigger" id="theme-open" aria-label="Choose theme" title="Choose theme (c)" data-i18n-title="chooseThemeTitle" data-i18n-aria="chooseTheme"><svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 0 0 18V3Z" fill="currentColor"/></svg></button>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path d="M12 .9a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.06c-3.06.67-3.71-1.3-3.71-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.69.08-.68.08-.68 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.92.1-.72.38-1.2.7-1.48-2.45-.28-5.02-1.23-5.02-5.45 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.9 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.01-1.13 3.01-1.13.6 1.5.23 2.62.12 2.9.7.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.44.4.35.75 1.02.75 2.06v3.05c0 .29.2.64.76.53A11 11 0 0 0 12 .9Z"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24">
+      <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.2-.4-1.2.4-2.3 1.7-2.3H18a3 3 0 0 0 3-3c0-5.5-4-10.5-9-10.5Z"/>
+      <circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6m0 0-6 6m6-6 6 6"/></symbol>
+    <symbol id="i-shell" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m7 9 3 3-3 3M12.5 15H17"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24">
+      <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.4-.6-2.96-.94-4.6-.94s-3.2.34-4.6.94L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="npltz">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="3.5" width="27" height="25" rx="6"/><path d="m9 12 4.2 3.6L9 19.2M17 19.2h6"/></svg>
+        <span>npltz</span>
+      </a>
+
+      <nav class="nav" id="site-nav" aria-label="Main" data-i18n-aria="ariaNav">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#install" data-i18n="navInstall">Install</a>
+        <a href="#usage" data-i18n="navUsage">Usage</a>
+        <a href="#themes" data-i18n="navThemes">Themes</a>
+        <a href="https://github.com/harilvfs/npltz/blob/main/CHANGELOG.md">
+          <span data-i18n="navChangelog">Changelog</span>
+          <svg class="ext" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="language">
+          <span class="lang-thumb" aria-hidden="true"></span>
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" data-lang="ne" aria-pressed="false" lang="ne">नेपाली</button>
+        </div>
+        <button class="icon-btn" id="theme-open" type="button" aria-label="Choose theme" title="Choose theme" data-i18n-aria="chooseTheme" data-i18n-title="chooseTheme">
+          <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
+        </button>
+        <a class="gh-btn" href="https://github.com/harilvfs/npltz" aria-label="npltz on GitHub" data-i18n-aria="ariaGithub">
+          <svg class="icon fill" aria-hidden="true"><use href="#i-github"/></svg>
+          <span data-i18n="github">GitHub</span>
+          <svg class="ext" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav" data-i18n-aria="menu" data-i18n-title="menu">
+          <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main id="top">
-    <section class="intro" aria-labelledby="page-title">
-      <div><p class="eyebrow"><span data-i18n="heroEyebrow">NEPALI PATRO / TUI + WEB</span></p><h1 id="page-title"><span data-i18n="heroTitle">Bikram Sambat,</span><br><span data-i18n="heroTitleAccent">at your fingertips.</span></h1></div>
-      <p class="intro-note" data-i18n="heroCopy">npltz is a Nepali Patro and terminal user interface (TUI). Browse Bikram Sambat dates with their Gregorian matches in this offline browser edition.</p>
+
+  <main id="main">
+    <section class="wrap hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="heroEyebrow">NEPALI PATRO / TERMINAL UI</p>
+        <h1><span data-i18n="heroTitle">Bikram Sambat,</span> <span class="accent" data-i18n="heroAccent">in your terminal.</span></h1>
+        <p class="lede" data-i18n="heroCopy">npltz is a free, open-source, keyboard-driven Nepali calendar for the terminal. Browse BS dates with their AD matches, convert both ways and export months to your calendar app, fully offline.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#install"><svg class="icon" aria-hidden="true"><use href="#i-shell"/></svg><span data-i18n="ctaInstall">Install npltz</span></a>
+          <a class="btn btn-ghost" href="https://github.com/harilvfs/npltz"><svg class="icon fill" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="ctaSource">View source</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+        </div>
+        <ul class="hero-meta">
+          <li>Rust</li>
+          <li>Ratatui</li>
+          <li data-i18n="metaOffline">Offline</li>
+          <li data-i18n="metaLicense">MIT license</li>
+        </ul>
+      </div>
+
+      <figure class="window" aria-label="npltz terminal preview" data-i18n-aria="terminalPreview">
+        <div class="window-bar">
+          <svg class="window-app-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="5"/><path d="m9 12 4 4-4 4m8 0h6"/></svg>
+          <div class="window-title">
+            <span>npltz</span>
+            <span class="window-title-divider">/</span>
+            <span class="window-title-view">preview</span>
+          </div>
+          <div class="kde-controls" aria-hidden="true">
+            <span class="kde-minimize"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></span>
+            <span class="kde-maximize"><svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4"/></svg></span>
+            <span class="kde-close"><svg viewBox="0 0 16 16"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg></span>
+          </div>
+        </div>
+        <div class="preview-stack" id="preview-stack">
+          <img class="preview preview-still" src="preview.png" width="1920" height="1080" alt="npltz month view in a terminal">
+          <img class="preview preview-gif" src="preview.gif" width="1920" height="1080" alt="" aria-hidden="true">
+        </div>
+      </figure>
     </section>
 
-    <section class="workspace" id="calendar" aria-label="Interactive Nepali calendar" data-i18n-aria="interactiveCalendar">
-      <div class="calendar-window">
-        <div class="window-bar"><div class="window-title"><svg class="window-app-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="5"/><path d="m9 12 4 4-4 4m8 0h6"/></svg><span>npltz</span><span class="window-title-divider">/</span><span class="window-title-view" data-i18n="windowCalendar">Calendar</span></div><div class="window-actions"><div class="window-clock" aria-label="Nepal time" data-i18n-aria="nepalTime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span class="window-clock-label" data-i18n="nepalTime">Nepal time</span><strong id="nepal-time">--:--:--</strong></div><div class="kde-controls" aria-hidden="true"><span class="kde-minimize">−</span><span class="kde-maximize">□</span><span class="kde-close">×</span></div></div></div>
-        <div class="calendar-app">
-          <aside class="today-panel" aria-label="Selected date details" data-i18n-aria="selectedDateDetails">
-            <div class="side-brand"><svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="3.5" width="27" height="25" rx="6"/><path d="m9 12 4.2 3.6L9 19.2M17 19.2h6"/></svg><span>npltz</span></div>
-            <p class="side-label" id="side-label">TODAY IN NEPAL</p>
-            <div class="side-date"><span id="side-day">-</span><div><strong id="side-month" data-i18n="loading">Loading</strong><span id="side-year" data-i18n="calendarSystemShort">calendar</span></div></div>
-            <p class="side-weekday" id="side-weekday" data-i18n="loadingCalendar">Loading calendar data…</p>
-            <div class="side-rule"></div>
-            <div class="side-pair"><span data-i18n="gregorian">Gregorian</span><strong id="side-ad">-</strong></div>
-            <div class="side-pair"><span data-i18n="dayOfYear">Day of year</span><strong id="side-dayofyear">-</strong></div>
-            <div class="side-pair"><span data-i18n="week">Week</span><strong id="side-week">-</strong></div>
-            <div class="progress-label"><span data-i18n="yearProgress">Year progress</span><strong id="side-progress-label">-</strong></div>
-            <div class="progress-track"><span id="side-progress"></span></div>
-            <div class="special-card" id="special-card" hidden><span class="special-star" aria-hidden="true">★</span><div><strong id="special-title"></strong><span id="special-copy"></span></div></div>
-            <div class="side-bottom" data-i18n="offlineNote">Calendar data stays on this device</div>
-          </aside>
+    <section class="wrap section" id="features">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="featuresEyebrow">WHAT IT DOES</p>
+        <h2 data-i18n="featuresTitle">A small calendar that stays out of the way.</h2>
+        <p data-i18n="featuresCopy">Everything you need to read, convert and export Nepali dates, without leaving the terminal.</p>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <h3 data-i18n="featureMonthTitle">Month view</h3>
+          <p data-i18n="featureMonthCopy">BS dates with their AD matches, navigated entirely by keyboard.</p>
+        </div>
+        <div class="row">
+          <h3 data-i18n="featureSpecialTitle">Special days</h3>
+          <p data-i18n="featureSpecialCopy">Both New Years and other special days are highlighted, with a celebration card.</p>
+        </div>
+        <div class="row">
+          <h3 data-i18n="featureConvertTitle">Date conversion</h3>
+          <p data-i18n="featureConvertCopy">Convert AD to BS and BS to AD, with one-line output for scripts and prompts.</p>
+        </div>
+        <div class="row">
+          <h3 data-i18n="featureExportTitle">Calendar export</h3>
+          <p data-i18n="featureExportCopy">Export a BS month as .ics and import it into any calendar app.</p>
+        </div>
+        <div class="row">
+          <h3 data-i18n="featureThemesTitle">Nine themes</h3>
+          <p data-i18n="featureThemesCopy">Catppuccin, Dracula, Gruvbox, Nord and more, with NO_COLOR support.</p>
+        </div>
+        <div class="row">
+          <h3 data-i18n="featureTermuxTitle">Termux ready</h3>
+          <p data-i18n="featureTermuxCopy">A phone-friendly layout, a day cursor and helpers built for Termux.</p>
+        </div>
+        <div class="row">
+          <h3 data-i18n="featureSetupTitle">Shell setup</h3>
+          <p data-i18n="featureSetupCopy">Shell completions and a man page install with one command.</p>
+        </div>
+        <div class="row">
+          <h3 data-i18n="featureOfflineTitle">Fully offline</h3>
+          <p data-i18n="featureOfflineCopy">Calendar data ships inside the binary. No network, no accounts.</p>
+        </div>
+      </div>
+    </section>
 
-          <div class="month-panel">
-            <div class="month-toolbar">
-              <div><p class="month-kicker" data-i18n="calendarSystem">BIKRAM SAMBAT / NEPALI PATRO</p><h2><span id="month-title">-</span> <span id="year-title">-</span></h2><p class="ad-range" id="ad-range">-</p></div>
-              <div class="month-actions"><button class="today-button" id="today-button" title="Go to today (t)" data-i18n-title="todayTitle"><span data-i18n="today">Today</span> <kbd>t</kbd></button><div class="nav-group"><button class="icon-button" id="prev-month" aria-label="Previous month" title="Previous month (←)" data-i18n-aria="previousMonth" data-i18n-title="previousMonthTitle">‹</button><button class="icon-button" id="next-month" aria-label="Next month" title="Next month (→)" data-i18n-aria="nextMonth" data-i18n-title="nextMonthTitle">›</button></div></div>
+    <section class="wrap section" id="install">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="installEyebrow">GET STARTED</p>
+        <h2 data-i18n="installTitle">Install in one line.</h2>
+        <p data-i18n="installCopy">The install script detects Linux or Termux and your architecture, then installs the right binary.</p>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="row-key">
+            <h3 data-i18n="installScriptTitle">Install script</h3>
+            <span class="row-tag" data-i18n="recommended">RECOMMENDED</span>
+          </div>
+          <div class="row-body">
+            <p data-i18n="installScriptCopy">One command for most Linux distributions and Termux.</p>
+            <div class="cmdline">
+              <code>curl -fsSL npltz.chalisehari.com.np/install | sh</code>
+              <button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
             </div>
-            <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Month calendar" data-i18n-aria="calendarGrid" aria-describedby="calendar-help"></div>
-            <div class="calendar-footer"><div class="legend"><span><i class="legend-today"></i><span data-i18n="today">Today</span></span><span><i class="legend-special" aria-hidden="true">★</i><span data-i18n="specialDay">Special day</span></span></div><button class="year-toggle" id="year-toggle" title="Year overview (y)" data-i18n-title="yearOverviewTitle"><span data-i18n="yearOverview">Year overview</span> <kbd>y</kbd></button></div>
-            <div class="help-strip" id="calendar-help"><span class="help-item"><span class="key-group"><kbd>←</kbd><kbd>→</kbd></span><span data-i18n="browseMonths">Browse months</span></span><span class="help-item"><span class="key-group"><kbd>↑</kbd><kbd>↓</kbd></span><span data-i18n="browseYears">Browse years</span></span><span class="help-item"><kbd>g</kbd><span data-i18n="goToDate">Go to date</span></span><span class="help-item"><kbd>?</kbd><span data-i18n="keyboardHelp">Keyboard help</span></span></div>
+            <p class="note" data-i18n="installNote">Release binaries are published for Linux and Termux only. Elsewhere, build from source or use cargo install npltz.</p>
+            <a class="text-link" href="https://github.com/harilvfs/npltz-android"><svg class="icon fill" aria-hidden="true"><use href="#i-android"/></svg><span data-i18n="alsoAndroid">Also available for Android</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          </div>
+        </div>
+        <div class="row">
+          <h3>Cargo Binstall</h3>
+          <div class="row-body">
+            <p data-i18n="installBinstallCopy">Downloads a pre-built binary instead of compiling.</p>
+            <div class="cmdline"><code>cargo binstall npltz</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+        <div class="row">
+          <h3>Cargo Install</h3>
+          <div class="row-body">
+            <p data-i18n="installCargoCopy">Compiles from source. Slower, but works anywhere Rust runs.</p>
+            <div class="cmdline"><code>cargo install npltz</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+        <div class="row">
+          <h3 data-i18n="installSourceTitle">Build from source</h3>
+          <div class="row-body">
+            <div class="cmdline multiline">
+              <code>git clone https://github.com/harilvfs/npltz.git
+cd npltz
+cargo build --release
+./build/release/npltz</code>
+              <button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
+            </div>
           </div>
         </div>
       </div>
-      <aside class="side-rail"><div class="rail-card"><span class="rail-icon"><svg class="keyboard-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6 9h.01M9 9h.01M12 9h.01M15 9h.01M18 9h.01M6 12h.01M9 12h.01M12 12h.01M15 12h.01M18 12h.01M7 15h10"/></svg></span><p class="eyebrow" data-i18n="keyboardFirst">KEYBOARD FIRST</p><h3><span data-i18n="keyboardHeadline">Made for the keys. Works with a click.</span></h3><p><span data-i18n="keyboardCopy">Move around the calendar with arrow keys, or use the controls. Press</span> <kbd>?</kbd> <span data-i18n="keyboardCopyEnd">any time for the full guide.</span></p><button class="text-button" id="help-open"><span data-i18n="seeShortcuts">See keyboard shortcuts</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></button></div><div class="rail-card rail-data"><span class="data-range" id="data-range">1975-2100</span><p class="eyebrow" data-i18n="builtIn">BUILT IN</p><p data-i18n="builtInCopy">Every date is calculated from the same year data as the terminal app. No network call needed.</p></div></aside>
     </section>
 
-    <section class="below" id="about"><div><p class="eyebrow" data-i18n="aboutEyebrow">THE TUI, NOW ON THE WEB</p><h2><span data-i18n="aboutTitle">A Nepali Patro</span><br><span data-i18n="aboutTitleAccent">for terminal and browser.</span></h2></div><div class="below-copy"><p data-i18n="aboutCopy">npltz is a free, offline Bikram Sambat calendar written in Rust with Ratatui. The TUI and this browser edition share the same calendar data, date rules and themes.</p><div class="below-links"><a href="https://github.com/harilvfs/npltz"><span data-i18n="exploreTui">Explore the TUI</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a><a href="https://github.com/harilvfs/npltz-android"><span data-i18n="getAndroid">Get the Android app</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a></div></div></section>
-  </main>
-  <footer class="site-footer"><div class="footer-brand"><a class="brand" href="#top"><svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="3.5" width="27" height="25" rx="6"/><path d="m9 12 4.2 3.6L9 19.2M17 19.2h6"/></svg><span>npltz</span></a><p data-i18n="footerTagline">Nepali dates, quietly.</p></div><nav class="footer-links" aria-label="Footer" data-i18n-aria="footerNavigation"><a class="github-link" href="https://github.com/harilvfs/npltz"><svg class="github-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.06c-3.06.67-3.71-1.3-3.71-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.69.08-.68.08-.68 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.92.1-.72.38-1.2.7-1.48-2.45-.28-5.02-1.23-5.02-5.45 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.9 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.43 3.01-1.13 3.01-1.13.6 1.5.23 2.62.12 2.9.7.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.44.4.35.75 1.02.75 2.06v3.05c0 .29.2.64.76.53A11 11 0 0 0 12 .9Z"/></svg><span data-i18n="source">Source</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a><a href="https://github.com/harilvfs/npltz/blob/main/CHANGELOG.md"><span data-i18n="changelog">Changelog</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a><a href="https://github.com/harilvfs/npltz-android"><span data-i18n="androidApp">Android app</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a><a href="https://github.com/harilvfs/npltz/blob/main/LICENSE"><span data-i18n="license">MIT License</span> <svg class="external-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a></nav><p class="footer-credit" data-i18n="footerCredit">Open source · Made in Nepal</p></footer>
+    <section class="wrap section" id="usage">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="usageEyebrow">COMMAND LINE</p>
+        <h2 data-i18n="usageTitle">Everything from the terminal.</h2>
+        <p data-i18n="usageCopy">Inside the TUI, press ? for every shortcut. The commands below cover the rest.</p>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <h3 data-i18n="cmdConvertTitle">Convert dates</h3>
+          <div class="row-body">
+            <p data-i18n="cmdConvertCopy">Both directions, with the same data as the month view.</p>
+            <div class="cmdline"><code>npltz convert 2024-04-13</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz convert-bs 2081-01-01</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+        <div class="row">
+          <h3 data-i18n="cmdShowTitle">Print today or a date</h3>
+          <div class="row-body">
+            <p data-i18n="cmdShowCopy">Plain text, JSON or one compact line for prompts and widgets.</p>
+            <div class="cmdline"><code>npltz show</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz show --date 2024-04-13</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz show --bs 2081-01-01</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz show --json</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz show --oneline</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz show --upcoming 10</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+        <div class="row">
+          <h3 data-i18n="cmdMonthTitle">Month and week</h3>
+          <div class="row-body">
+            <p data-i18n="cmdMonthCopy">An ASCII month view or the current BS week.</p>
+            <div class="cmdline"><code>npltz month</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz month 2081-04</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz month --ad</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz week</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+        <div class="row">
+          <h3 data-i18n="cmdExportTitle">Export</h3>
+          <div class="row-body">
+            <p data-i18n="cmdExportCopy">Write .ics files for your calendar app.</p>
+            <div class="cmdline"><code>npltz export</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz export --month 2083-04</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz export --count 3</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz export -o calendar.ics</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+        <div class="row">
+          <h3 data-i18n="cmdThemeTitle">Themes</h3>
+          <div class="row-body">
+            <p data-i18n="cmdThemeCopy">Pick a palette, or reset to the default.</p>
+            <div class="cmdline"><code>npltz --set-theme catppuccin-mocha</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz --set-theme default</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <p class="note" data-i18n="cmdThemeNote">NO_COLOR is honored, and npltz --no-color forces a plain rendering.</p>
+          </div>
+        </div>
+        <div class="row">
+          <h3 data-i18n="cmdSetupTitle">Setup and upkeep</h3>
+          <div class="row-body">
+            <p data-i18n="cmdSetupCopy">Completions, man page, updates and removal.</p>
+            <div class="cmdline"><code>npltz setup</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz setup --dry-run</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz completions bash</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz check-update</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz update</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz uninstall</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <dialog id="theme-dialog" aria-labelledby="theme-heading"><div class="dialog-head"><div><p class="eyebrow" data-i18n="makeItYours">MAKE IT YOURS</p><h2 id="theme-heading" data-i18n="chooseTheme">Choose a theme</h2></div><button class="icon-button dialog-close" aria-label="Close" data-i18n-aria="close">×</button></div><div class="theme-list" id="theme-list"></div></dialog>
-  <dialog id="goto-dialog" aria-labelledby="goto-heading"><div class="dialog-head"><div><p class="eyebrow" data-i18n="jumpToDate">JUMP TO A DATE</p><h2 id="goto-heading" data-i18n="goToMonth">Go to month</h2></div><button class="icon-button dialog-close" aria-label="Close" data-i18n-aria="close">×</button></div><form id="goto-form"><label for="goto-input" data-i18n="bsDate">Bikram Sambat date</label><input id="goto-input" inputmode="numeric" placeholder="2083-06 or 2083-06-15" data-i18n-placeholder="gotoPlaceholder" autocomplete="off"><p class="form-hint" data-i18n="gotoHint">Enter year-month, or year-month-day. Years 1975 to 2100.</p><p class="form-error" id="goto-error" role="alert"></p><button class="primary-button" type="submit"><span data-i18n="goToDate">Go to date</span> <kbd>Enter</kbd></button></form></dialog>
-  <dialog id="help-dialog" aria-labelledby="help-heading"><div class="dialog-head"><div><p class="eyebrow" data-i18n="navigateYourWay">NAVIGATE YOUR WAY</p><h2 id="help-heading" data-i18n="keyboardShortcuts">Keyboard shortcuts</h2></div><button class="icon-button dialog-close" aria-label="Close" data-i18n-aria="close">×</button></div><div class="shortcut-list"><div><span data-i18n="previousNextMonth">Previous / next month</span><span><kbd>←</kbd> <kbd>h</kbd> <kbd>→</kbd> <kbd>l</kbd></span></div><div><span data-i18n="previousNextYear">Previous / next year</span><span><kbd>↓</kbd> <kbd>j</kbd> <kbd>↑</kbd> <kbd>k</kbd></span></div><div><span data-i18n="moveSelectedDay">Move selected day</span><span><kbd>Tab</kbd> <span data-i18n="thenArrows">then arrows</span></span></div><div><span data-i18n="goToToday">Go to today</span><kbd>t</kbd></div><div><span data-i18n="goToADate">Go to a date</span><kbd>g</kbd></div><div><span data-i18n="yearOverview">Year overview</span><kbd>y</kbd></div><div><span data-i18n="changeTheme">Change theme</span><kbd>c</kbd></div><div><span data-i18n="toggleAdDates">Toggle AD dates</span><kbd>a</kbd></div><div><span data-i18n="thisHelp">This help</span><kbd>?</kbd></div><div><span data-i18n="closeDialog">Close dialog</span><kbd>Esc</kbd></div></div></dialog>
-  <dialog id="year-dialog" class="year-dialog" aria-labelledby="year-heading"><div class="dialog-head"><div><p class="eyebrow" data-i18n="wholeYear">THE WHOLE YEAR, AT A GLANCE</p><h2 id="year-heading">Year overview</h2></div><div class="year-dialog-actions"><button class="icon-button" id="year-prev" aria-label="Previous year" data-i18n-aria="previousYear">‹</button><button class="icon-button" id="year-next" aria-label="Next year" data-i18n-aria="nextYear">›</button><button class="icon-button dialog-close" aria-label="Close" data-i18n-aria="close">×</button></div></div><div class="year-grid" id="year-grid"></div><p class="year-hint"><kbd>←</kbd><kbd>→</kbd> <span data-i18n="yearHint">change year · select a month to open it</span></p></dialog>
+    <section class="wrap section" id="themes">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="themesEyebrow">MAKE IT YOURS</p>
+        <h2 data-i18n="themesTitle">Nine palettes, one calendar.</h2>
+        <p data-i18n="themesCopy">Every theme from the TUI is available here too. Pick one to preview the site.</p>
+      </div>
+      <div class="theme-grid" id="theme-grid"></div>
+      <p class="note theme-note" data-i18n="themesNote">Themes are shared with the TUI. NO_COLOR is honored when colors get in the way.</p>
+    </section>
+
+    <section class="wrap section" id="termux">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="termuxEyebrow">ON YOUR PHONE</p>
+        <h2 data-i18n="termuxTitle">Small enough for a phone.</h2>
+        <p data-i18n="termuxCopy">npltz degrades to a borderless layout in portrait, collapses the side panel into one line and follows resizes and rotation live. Since Termux has no mouse, Tab enables a day cursor that the arrow keys then move around the grid.</p>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <h3 data-i18n="termuxGlanceTitle">A quick glance</h3>
+          <div class="row-body">
+            <p data-i18n="termuxGlanceCopy">Show today without opening the TUI.</p>
+            <div class="cmdline"><code>npltz show --oneline</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <div class="cmdline"><code>npltz month</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          </div>
+        </div>
+        <div class="row">
+          <h3 data-i18n="termuxHelpersTitle">Termux helpers</h3>
+          <div class="row-body">
+            <p data-i18n="termuxHelpersCopy">Session-menu shortcut, boot and daily notifications, and an extra-keys layout with Tab, Esc and arrows.</p>
+            <div class="cmdline"><code>npltz setup --termux --boot --daily</code><button class="copy-btn" type="button" aria-label="Copy command" data-i18n-aria="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <a class="text-link" href="https://github.com/harilvfs/npltz/blob/main/contrib/termux/README.md"><span data-i18n="termuxReadMore">Read the Termux guide</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="about">
+      <div class="about">
+        <div>
+          <p class="eyebrow" data-i18n="aboutEyebrow">UNDER THE HOOD</p>
+          <h2 data-i18n="aboutTitle">Data built into the binary.</h2>
+        </div>
+        <div class="about-copy">
+          <p data-i18n="aboutCopy">calendar_data.json holds the day count of every month for BS 1975-2100 and drives AD to BS conversion as well as the month view. It is compiled in with include_str!, so no external files are needed at runtime.</p>
+          <p data-i18n="aboutCopy2">The 1975-2090 table comes from the bikram-sambat project by medic. Years 2091-2100 extend that table from the public nepali-datetime dataset and are projected data, so treat those dates as provisional.</p>
+          <div class="about-credit">
+            <span data-i18n="aboutCredit">Calendar data</span>
+            <a class="text-link" href="https://github.com/medic/bikram-sambat">bikram-sambat<svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+            <a class="text-link" href="https://github.com/medic">medic<svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          </div>
+          <div class="about-meta">
+            <span class="data-range" data-i18n="dataRange">BS 1975-2100</span>
+            <a class="text-link" href="https://github.com/harilvfs/npltz"><span data-i18n="browseSource">Browse the source</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="3.5" width="27" height="25" rx="6"/><path d="m9 12 4.2 3.6L9 19.2M17 19.2h6"/></svg>
+            <span>npltz</span>
+          </a>
+          <p data-i18n="footerTagline">Nepali dates, quietly.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer" data-i18n-aria="footerNav">
+          <a href="https://github.com/harilvfs/npltz"><span data-i18n="source">Source</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <a href="https://github.com/harilvfs/npltz/blob/main/CHANGELOG.md"><span data-i18n="changelog">Changelog</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <a href="https://github.com/harilvfs/npltz-android"><span data-i18n="androidApp">Android app</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <a href="https://discord.com/invite/8NJWstnUHd"><span data-i18n="discord">Discord</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <a href="https://github.com/harilvfs/npltz/blob/main/LICENSE"><span data-i18n="license">MIT License</span><svg class="ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span data-i18n="footerCredit">Open source. Made in Nepal.</span>
+        <span data-i18n="footerBuilt">Built with Rust and Ratatui.</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="theme-dialog" aria-labelledby="theme-heading">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow" data-i18n="makeItYours">MAKE IT YOURS</p>
+        <h2 id="theme-heading" data-i18n="chooseTheme">Choose a theme</h2>
+      </div>
+      <button class="icon-btn dialog-close" type="button" aria-label="Close" data-i18n-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="theme-list" id="theme-list"></div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top" data-i18n-aria="backToTop" data-i18n-title="backToTop"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V6m0 0-6 6m6-6 6 6"/></svg></button>
+  <button class="back-top" id="back-top" type="button" aria-label="Back to top" title="Back to top" data-i18n-aria="backToTop" data-i18n-title="backToTop">
+    <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>
+  </button>
+
   <script src="app.js" defer></script>
 </body>
 </html>
