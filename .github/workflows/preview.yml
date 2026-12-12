@@ -65,6 +65,9 @@ jobs:
             fi
           fi
 
+      - name: Refresh website preview still
+        run: ffmpeg -y -loglevel error -ss 6 -i .github/preview.gif -frames:v 1 site/preview.png
+
       - name: Clean up
         run: rm -f Dockerfile.vhs
 
