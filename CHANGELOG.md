@@ -1,4 +1,32 @@
 
+## [2.4.0](https://github.com/harilvfs/npltz/compare/v2.3.1...v2.4.0) - 2026-12-13
+
+
+### 🚀 Features
+
+
+- [db8312d](https://github.com/harilvfs/npltz/commit/db8312d79f3bd27d3cb1ac3c1086b9dbe42e6d90)  *(calendar)* Add grid lines and adjacent-month days (#124) by @harilvfs in [#124](https://github.com/harilvfs/npltz/pull/124)
+
+
+
+### 📚 Documentation
+
+
+- [2e56e87](https://github.com/harilvfs/npltz/commit/2e56e87dfc7ab024f566e19bb68e29c756806d64)  *(readme)* Correct little typos by @harilvfs
+
+- [eaf3d7d](https://github.com/harilvfs/npltz/commit/eaf3d7d3ce955e0cf95d53e9630c5ab1521b2c8a)  *(site)* Rewrite website to mirror readme (#127) by @harilvfs in [#127](https://github.com/harilvfs/npltz/pull/127)
+
+
+
+### ⚙️ Miscellaneous Tasks
+
+
+- [c531df6](https://github.com/harilvfs/npltz/commit/c531df697d05a824079cba8a8caa7717f42ca612)  *(deps)* Bump taiki-e/install-action from 2.90.5 to 2.90.17 (#126) by @dependabot[bot] in [#126](https://github.com/harilvfs/npltz/pull/126)
+
+- [9e8012b](https://github.com/harilvfs/npltz/commit/9e8012bb4c890da797d1364cbbea5c0dad0452e9)  *(deps)* Bump crate-ci/typos from 1.52.2 to 1.53.0 (#125) by @dependabot[bot] in [#125](https://github.com/harilvfs/npltz/pull/125)
+
+
+
 ## [2.3.1](https://github.com/harilvfs/npltz/compare/v2.3.0...v2.3.1) - 2026-12-08
 
 
