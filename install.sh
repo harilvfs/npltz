@@ -66,10 +66,24 @@ detect_target() {
 
 get_latest_version() {
     if [ "$CHANNEL" = "dev" ]; then
-        _tag=$(curl -fsL "https://api.github.com/repos/$REPO/releases?per_page=25" 2> /dev/null |
-              grep '"tag_name"' | cut -d'"' -f4 | grep '^dev-' | head -1)
+        _tag=$(curl -fsL "https://api.github.com/repos/$REPO/releases?per_page=100" 2> /dev/null |
+            awk '
+                /^  \{$/ { tag = ""; prerelease = 0 }
+                /^    "tag_name":/ {
+                    tag = $0
+                    sub(/.*"tag_name": *"/, "", tag)
+                    sub(/".*/, "", tag)
+                }
+                /^    "prerelease": *true/ { prerelease = 1 }
+                /^  \}/ {
+                    if (prerelease && tag != "") {
+                        print tag
+                        exit
+                    }
+                }
+            ')
         case "$_tag" in
-            dev-*) echo "$_tag" ;;
+            [A-Za-z0-9]*) echo "$_tag" ;;
             *) echo "" ;;
         esac
         return
