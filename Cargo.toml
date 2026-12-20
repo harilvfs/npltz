@@ -54,6 +54,7 @@ clap_complete = "4"
 toml = "1.1"
 dirs = "7"
 thiserror = "2"
+sha2 = { version = "0.11", default-features = false, features = ["alloc"] }
 clap_mangen = "0.3"
 reqwest = { version = "0.12", optional = true, default-features = false, features = ["blocking", "json", "rustls-tls"] }
 
