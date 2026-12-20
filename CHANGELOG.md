@@ -1,4 +1,45 @@
 
+## [2.4.1](https://github.com/harilvfs/npltz/compare/v2.4.0...v2.4.1) - 2026-12-20
+
+
+### 🚀 Features
+
+
+- [13451cf](https://github.com/harilvfs/npltz/commit/13451cfe7afd9a9ace057ae8d439a098aba08303)  *(tui)* Move Npltz brand to calendar title and label sidebar Today by @harilvfs
+
+- [74338d1](https://github.com/harilvfs/npltz/commit/74338d14984b7be756950bdc4302e00486d1772e)  *(tui)* Show npltz version in calendar border by @harilvfs
+
+
+
+### 🐛 Bug Fixes
+
+
+- [e8a9d87](https://github.com/harilvfs/npltz/commit/e8a9d87bc4e08c4e412a6b44db5ab7f3d7661d5b)  *(preview)* Add installation of ffmpeg for site preview by @harilvfs
+
+- [208c37f](https://github.com/harilvfs/npltz/commit/208c37ff3c874a559249325455fb3c0431e74266)  *(install)* Detect dev prerelease by flag and widen release page by @harilvfs
+
+- [d90099f](https://github.com/harilvfs/npltz/commit/d90099f6615dc35ba7ee4e942d224ff32c40fe4c)  *(site)* Show dollar prompt on multiline build-from-source block by @harilvfs
+
+
+
+### 📚 Documentation
+
+
+- [c9b9d01](https://github.com/harilvfs/npltz/commit/c9b9d01920f66bd9448df9311b3383a38290b803)  *(site)* Shorten website README by @harilvfs
+
+
+
+### ⚙️ Miscellaneous Tasks
+
+
+- [02a97fb](https://github.com/harilvfs/npltz/commit/02a97fbfc23ef54d8b7c98b0c978cc45b25fd0df)  *(deps)* Bump chrono from 0.4.45 to 0.4.46 (#132) by @dependabot[bot] in [#132](https://github.com/harilvfs/npltz/pull/132)
+
+- [14d6048](https://github.com/harilvfs/npltz/commit/14d6048836664e9673b1a0d8bb4749292ad05721)  *(deps)* Bump taiki-e/install-action from 2.90.17 to 2.91.2 (#131) by @dependabot[bot] in [#131](https://github.com/harilvfs/npltz/pull/131)
+
+- [85bc701](https://github.com/harilvfs/npltz/commit/85bc70161a1758827e8152fd7d387f7d8348e8aa)  *(deps)* Bump peter-evans/create-pull-request from 8.1.3 to 8.1.4 (#130) by @dependabot[bot] in [#130](https://github.com/harilvfs/npltz/pull/130)
+
+
+
 ## [2.4.0](https://github.com/harilvfs/npltz/compare/v2.3.1...v2.4.0) - 2026-12-13
 
 
