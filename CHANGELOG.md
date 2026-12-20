@@ -1,4 +1,27 @@
 
+## [2.4.2](https://github.com/harilvfs/npltz/compare/v2.4.1...v2.4.2) - 2026-12-20
+
+
+### 🚀 Features
+
+
+- [4c99562](https://github.com/harilvfs/npltz/commit/4c9956231575e01554ebb156e960fe1d55586db4)  *(update)* Port robust updater logic from fwclx by @harilvfs
+
+- [8e75321](https://github.com/harilvfs/npltz/commit/8e7532164952748cb9aed82fdd8e545075d9a6f4)  *(uninstall)* Port fwclx uninstall flow by @harilvfs
+
+
+
+### 🐛 Bug Fixes
+
+
+- [b40e797](https://github.com/harilvfs/npltz/commit/b40e79790fd213301764b69924bb98f6095e32b6)  *(site)* Show dollar prompt on each build-from-source line by @harilvfs
+
+- [4d9a959](https://github.com/harilvfs/npltz/commit/4d9a959c7d41a5cfd5d19944d135ae3e90cdbb2e) Clean cargo metadata and check installed version by @harilvfs
+
+- [ef66f2a](https://github.com/harilvfs/npltz/commit/ef66f2a209df91d00a7aa8eef0e7f170f20bc2eb)  *(ci)* Correct release description by @harilvfs
+
+
+
 ## [2.4.1](https://github.com/harilvfs/npltz/compare/v2.4.0...v2.4.1) - 2026-12-20
 
 
