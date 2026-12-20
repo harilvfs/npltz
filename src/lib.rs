@@ -96,8 +96,8 @@ pub fn run() -> Result<()> {
         Some(Commands::Export { month, count, output }) => {
             export_ics(month.as_deref(), count, output.as_deref())?;
         }
-        Some(Commands::Uninstall) => {
-            self_manage::uninstall()?;
+        Some(Commands::Uninstall { dry_run, yes, keep_config }) => {
+            self_manage::uninstall(dry_run, yes, keep_config)?;
         }
         None => {
             run_tui(cli.no_color)?;

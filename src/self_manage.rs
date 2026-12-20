@@ -451,16 +451,6 @@ fn run_builtin_update() -> Result<()> {
     Ok(())
 }
 
-fn command_exists(command: &str) -> bool {
-    Command::new("sh")
-        .arg("-c")
-        .arg(format!("command -v {command}"))
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .is_ok_and(|s| s.success())
-}
-
 fn run_command(cmd: &mut Command) -> Result<()> {
     let status = cmd.status()?;
     if !status.success() {
@@ -547,96 +537,177 @@ pub fn update() -> Result<()> {
     Ok(())
 }
 
-fn get_install_method_for_uninstall() -> Result<InstallMethod> {
-    print!("Installed via (c)argo, (b)install, or (i)nstall script? ");
-    io::stdout().flush()?;
-    let mut choice = String::new();
-    io::stdin().read_line(&mut choice)?;
-    match choice.trim().to_lowercase().as_str() {
-        "c" | "cargo" => Ok(InstallMethod::Cargo),
-        "b" | "binstall" | "cargo-binstall" => Ok(InstallMethod::CargoBinstall),
-        "i" | "install script" => Ok(InstallMethod::InstallScript),
-        _ => Err(config_error("Invalid choice. Please run the command again.")),
+struct Removal {
+    label: &'static str,
+    path:  PathBuf,
+}
+
+fn termux_prefix() -> PathBuf {
+    std::env::var_os("PREFIX")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/data/data/com.termux/files/usr"))
+}
+
+fn data_dir() -> PathBuf {
+    if let Some(value) = std::env::var_os("XDG_DATA_HOME").filter(|value| !value.is_empty()) {
+        let path = PathBuf::from(value);
+        if path.is_absolute() {
+            return path;
+        }
+    }
+    home_dir().unwrap_or_else(|| PathBuf::from("/")).join(".local/share")
+}
+
+fn xdg_config_dir() -> Option<PathBuf> {
+    std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+}
+
+fn config_dirs() -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(home) = home_dir() {
+        dirs.push(home.join(".config/npltz"));
+    }
+    if let Some(config) = xdg_config_dir() {
+        let dir = config.join("npltz");
+        if !dirs.contains(&dir) {
+            dirs.push(dir);
+        }
+    }
+    dirs
+}
+
+fn share_dirs() -> Vec<PathBuf> {
+    if is_termux() {
+        return vec![termux_prefix().join("share")];
+    }
+    let mut dirs = vec![PathBuf::from("/usr/share")];
+    let data = data_dir();
+    if !dirs.contains(&data) {
+        dirs.push(data);
+    }
+    dirs
+}
+
+fn binary_candidates() -> Vec<PathBuf> {
+    let mut paths = Vec::new();
+    if is_termux() {
+        paths.push(termux_prefix().join("bin/npltz"));
+    } else {
+        paths.push(PathBuf::from("/usr/local/bin/npltz"));
+    }
+    if let Some(cargo) = cargo_home() {
+        paths.push(cargo.join("bin/npltz"));
+    }
+    if let Some(home) = home_dir() {
+        paths.push(home.join(".local/bin/npltz"));
+    }
+    paths
+}
+
+fn add_existing(entries: &mut Vec<Removal>, label: &'static str, path: PathBuf) {
+    if fs::symlink_metadata(&path).is_ok() && !entries.iter().any(|entry| entry.path == path) {
+        entries.push(Removal { label, path });
     }
 }
 
-pub fn uninstall() -> Result<()> {
-    if !command_exists("npltz") {
-        println!("npltz is not installed.");
+fn uninstall_entries(keep_config: bool) -> Vec<Removal> {
+    let mut entries = Vec::new();
+
+    for path in binary_candidates() {
+        add_existing(&mut entries, "binary", path);
+    }
+    for share in share_dirs() {
+        add_existing(
+            &mut entries,
+            "bash completions",
+            share.join("bash-completion/completions/npltz"),
+        );
+        add_existing(&mut entries, "zsh completions", share.join("zsh/site-functions/_npltz"));
+        add_existing(
+            &mut entries,
+            "fish completions",
+            share.join("fish/vendor_completions.d/npltz.fish"),
+        );
+        add_existing(&mut entries, "desktop entry", share.join("applications/npltz.desktop"));
+        add_existing(&mut entries, "man page", share.join("man/man1/npltz.1"));
+    }
+    if !keep_config {
+        for dir in config_dirs() {
+            add_existing(&mut entries, "config directory", dir);
+        }
+    }
+
+    entries
+}
+
+fn remove_with_privilege(path: &Path, is_dir: bool) -> Result<()> {
+    let mut command = privilege_command("rm")
+        .ok_or_else(|| config_error("permission denied and no sudo or doas is available"))?;
+    command.arg(if is_dir { "-rf" } else { "-f" }).arg(path);
+    let status = command.status().map_err(|e| config_error(format!("failed to run rm: {e}")))?;
+    if !status.success() {
+        return Err(config_error(format!("failed to remove {} ({status})", path.display())));
+    }
+    Ok(())
+}
+
+fn remove_entry(path: &Path) -> Result<()> {
+    let meta = match fs::symlink_metadata(path) {
+        Ok(meta) => meta,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => {
+            return Err(config_error(format!("failed to inspect {}: {error}", path.display())));
+        }
+    };
+    let is_dir = meta.is_dir();
+    let result = if is_dir { fs::remove_dir_all(path) } else { fs::remove_file(path) };
+    match result {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::PermissionDenied => {
+            remove_with_privilege(path, is_dir)
+        }
+        Err(error) => Err(config_error(format!("failed to remove {}: {error}", path.display()))),
+    }
+}
+
+pub fn uninstall(dry_run: bool, yes: bool, keep_config: bool) -> Result<()> {
+    let entries = uninstall_entries(keep_config);
+    if entries.is_empty() {
+        println!("no installed npltz files found in known locations");
         return Ok(());
     }
 
-    println!("Uninstalling npltz...");
+    if dry_run {
+        println!("dry run: no files removed");
+    }
+    for entry in &entries {
+        let verb = if dry_run { "would remove" } else { "will remove" };
+        println!("{verb} {}: {}", entry.label, entry.path.display());
+    }
+    if dry_run {
+        return Ok(());
+    }
 
-    let method = get_install_method_for_uninstall()?;
-
-    match method {
-        InstallMethod::Cargo | InstallMethod::CargoBinstall => {
-            run_command(Command::new("cargo").arg("uninstall").arg("npltz"))?;
-        }
-        InstallMethod::InstallScript => {
-            let home = std::env::var("HOME").ok();
-            let is_termux = is_termux();
-            let is_root = is_root();
-
-            let mut files: Vec<PathBuf> = Vec::new();
-
-            if is_termux {
-                let prefix = std::env::var("PREFIX")
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|_| PathBuf::from("/data/data/com.termux/files/usr"));
-                files.extend(vec![
-                    prefix.join("bin/npltz"),
-                    prefix.join("share/bash-completion/completions/npltz"),
-                    prefix.join("share/zsh/site-functions/_npltz"),
-                    prefix.join("share/fish/vendor_completions.d/npltz.fish"),
-                    prefix.join("share/man/man1/npltz.1"),
-                ]);
-            } else if is_root {
-                files.extend(vec![
-                    PathBuf::from("/usr/local/bin/npltz"),
-                    PathBuf::from("/usr/share/bash-completion/completions/npltz"),
-                    PathBuf::from("/usr/share/zsh/site-functions/_npltz"),
-                    PathBuf::from("/usr/share/fish/vendor_completions.d/npltz.fish"),
-                    PathBuf::from("/usr/share/man/man1/npltz.1"),
-                    PathBuf::from("/usr/share/applications/npltz.desktop"),
-                ]);
-            } else if let Some(ref h) = home {
-                let data = PathBuf::from(h).join(".local/share");
-                files.extend(vec![
-                    PathBuf::from("/usr/local/bin/npltz"),
-                    data.join("bash-completion/completions/npltz"),
-                    data.join("zsh/site-functions/_npltz"),
-                    data.join("fish/vendor_completions.d/npltz.fish"),
-                    data.join("man/man1/npltz.1"),
-                    data.join("applications/npltz.desktop"),
-                ]);
-            }
-
-            let use_sudo = !is_termux && !is_root;
-
-            for path in &files {
-                if path.exists() {
-                    if use_sudo {
-                        run_command(Command::new("sudo").arg("rm").arg("-f").arg(path))?;
-                    } else {
-                        fs::remove_file(path).ok();
-                    }
-                    println!("  Removed {}", path.display());
-                }
-            }
-
-            if let Some(ref h) = home {
-                let config_dir = Path::new(h).join(".config/npltz");
-                if config_dir.exists() {
-                    fs::remove_dir_all(&config_dir).ok();
-                    println!("  Removed {}", config_dir.display());
-                }
-            }
+    if !yes {
+        print!("Type 'yes' to uninstall npltz: ");
+        io::stdout().flush()?;
+        let mut answer = String::new();
+        io::stdin().read_line(&mut answer)?;
+        if answer.trim() != "yes" {
+            println!("aborted");
+            return Ok(());
         }
     }
 
-    println!("\nnpltz has been removed.");
+    for entry in &entries {
+        remove_entry(&entry.path)?;
+        println!("removed {}: {}", entry.label, entry.path.display());
+    }
+    println!("npltz uninstalled");
     Ok(())
 }
 
@@ -678,6 +749,22 @@ mod tests {
         assert_eq!(parse_version_output("npltz v2.4.0\n").as_deref(), Some("2.4.0"));
         assert_eq!(parse_version_output("v2.4.0\n").as_deref(), Some("2.4.0"));
         assert_eq!(parse_version_output(""), None);
+    }
+
+    #[test]
+    fn removes_files_and_directories() {
+        let base =
+            std::env::temp_dir().join(format!("npltz-uninstall-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(base.join("nested")).unwrap();
+        fs::write(base.join("file"), b"x").unwrap();
+        fs::write(base.join("nested/file"), b"y").unwrap();
+
+        remove_entry(&base.join("file")).unwrap();
+        assert!(!base.join("file").exists());
+        remove_entry(&base).unwrap();
+        assert!(!base.exists());
+        remove_entry(&base).unwrap();
     }
 
     #[test]

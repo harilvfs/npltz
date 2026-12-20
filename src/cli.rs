@@ -122,7 +122,17 @@ pub enum Commands {
         output: Option<String>,
     },
     #[command(about = "Uninstall npltz and its files")]
-    Uninstall,
+    Uninstall {
+        /// preview what would be removed without deleting files
+        #[arg(long)]
+        dry_run:     bool,
+        /// skip the confirmation prompt
+        #[arg(long, short = 'y')]
+        yes:         bool,
+        /// keep the npltz config directory
+        #[arg(long)]
+        keep_config: bool,
+    },
 }
 
 #[cfg(test)]
