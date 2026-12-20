@@ -25,6 +25,13 @@ pub fn render(frame: &mut Frame, area: Rect, app: &App, mode: Mode) {
     if layout.bordered {
         let block = Block::default()
             .title(" Npltz \u{b7} Nepali BS Calendar (Patro) ")
+            .title_top(
+                Line::from(Span::styled(
+                    format!(" v{} ", env!("CARGO_PKG_VERSION")),
+                    Style::default().fg(app.theme.primary).add_modifier(Modifier::BOLD),
+                ))
+                .right_aligned(),
+            )
             .title_alignment(Alignment::Center)
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
