@@ -24,7 +24,7 @@ pub fn render(frame: &mut Frame, area: Rect, app: &App, mode: Mode) {
 
     if layout.bordered {
         let block = Block::default()
-            .title(" Nepali BS Calendar (Patro) ")
+            .title(" Npltz \u{b7} Nepali BS Calendar (Patro) ")
             .title_alignment(Alignment::Center)
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
@@ -108,7 +108,7 @@ fn sidebar_sections(app: &App, width: u16) -> Vec<Vec<Line<'static>>> {
     let sep = || Line::from(Span::styled("\u{2500}".repeat(width), sep_style));
 
     let mut sections: Vec<Vec<Line>> = Vec::new();
-    sections.push(vec![center("Npltz".into(), theme.hl())]);
+    sections.push(vec![center("Today".into(), theme.hl())]);
 
     let Some(ref nd) = app.today else {
         sections.push(vec![center("--".into(), dim)]);
