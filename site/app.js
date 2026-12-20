@@ -377,9 +377,13 @@
       if (!button) return;
       const code = button.closest('.cmdline')?.querySelector('code');
       if (!code) return;
+      const lines = Array.from(code.querySelectorAll('.cmd-line'));
+      const text = lines.length
+        ? lines.map((line) => line.textContent.trim()).join('\n')
+        : code.textContent.trim();
       markCopied(button);
       toast(tr('copied'));
-      copyText(code.textContent.trim()).catch(() => {});
+      copyText(text).catch(() => {});
     });
   }
 
