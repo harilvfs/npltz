@@ -108,7 +108,6 @@ h1 .accent{color:var(--primary)}
 .cmdline{display:grid;grid-template-columns:14px minmax(0,1fr) 26px;align-items:start;column-gap:10px;min-width:0;padding:6px 0;position:relative;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .cmdline:last-child{border-bottom:0}
 .cmdline::before{content:"$";grid-column:1;grid-row:1;font:13px/1.6 var(--mono);color:var(--secondary)}
-.cmdline.multiline::before{content:""}
 .cmdline code{grid-column:2;grid-row:1;min-width:0;overflow-x:auto;font:13px/1.6 var(--mono);color:var(--fg);white-space:pre;scrollbar-width:thin}
 .copy-btn{grid-column:3;grid-row:1;align-self:start;display:grid;place-items:center;width:26px;height:26px;color:var(--muted);border-radius:4px}
 .copy-btn .icon{width:15px;height:15px}
