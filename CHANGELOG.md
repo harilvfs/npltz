@@ -1,4 +1,38 @@
 
+## [2.5.0](https://github.com/harilvfs/npltz/compare/v2.4.2...v2.5.0) - 2027-01-02
+
+
+### 🚀 Features
+
+
+- [fd549f9](https://github.com/harilvfs/npltz/commit/fd549f9fc78267e559aad3b96c2ea9a93ab7b0e1) Add npltz app icon across site and desktop by @harilvfs
+
+
+
+### 🐛 Bug Fixes
+
+
+- [eb28602](https://github.com/harilvfs/npltz/commit/eb28602188d181817fddcc4d9b6b2c089af754d8) Preserve square npltz icon proportions by @harilvfs
+
+
+
+### ⚙️ Miscellaneous Tasks
+
+
+- [11a32f8](https://github.com/harilvfs/npltz/commit/11a32f872becc5e94c80513bc9325130089a5507)  *(deps)* Bump taiki-e/install-action from 2.91.2 to 2.91.7 (#137) by @dependabot[bot] in [#137](https://github.com/harilvfs/npltz/pull/137)
+
+- [50316dd](https://github.com/harilvfs/npltz/commit/50316dd5d6e6de039b61a76af47835e10dbedcf6)  *(deps)* Bump thiserror from 2.0.21 to 2.0.23 (#138) by @dependabot[bot] in [#138](https://github.com/harilvfs/npltz/pull/138)
+
+- [b6855b8](https://github.com/harilvfs/npltz/commit/b6855b880ee0829198d1f65d600921e38ca34bc3)  *(rust)* Fix rust fmt by @harilvfs
+
+- [e61b1dc](https://github.com/harilvfs/npltz/commit/e61b1dccc10119d123e77dec85de9ef1e20038af)  *(deps)* Bump thiserror from 2.0.23 to 2.0.27 (#141) by @dependabot[bot] in [#141](https://github.com/harilvfs/npltz/pull/141)
+
+- [2ad7f97](https://github.com/harilvfs/npltz/commit/2ad7f97c889b0a1cb721014701cf2436043fb488)  *(deps)* Bump peter-evans/create-pull-request from 8.1.4 to 8.1.5 (#140) by @dependabot[bot] in [#140](https://github.com/harilvfs/npltz/pull/140)
+
+- [5e7826f](https://github.com/harilvfs/npltz/commit/5e7826fa16f9800944c226292244fa5615fc8e81)  *(deps)* Bump taiki-e/install-action from 2.91.7 to 2.91.13 (#139) by @dependabot[bot] in [#139](https://github.com/harilvfs/npltz/pull/139)
+
+
+
 ## [2.4.2](https://github.com/harilvfs/npltz/compare/v2.4.1...v2.4.2) - 2026-12-20
 
 
