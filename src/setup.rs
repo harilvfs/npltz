@@ -5,11 +5,14 @@ pub fn run_setup(dry_run: bool, termux: bool, boot: bool, daily: bool) -> crate:
     use std::path::PathBuf;
 
     #[cfg(target_os = "linux")]
+    const ICON_PNG: &[u8] = include_bytes!("../site/terminal.png");
+
+    #[cfg(target_os = "linux")]
     const DESKTOP_FILE: &str = "[Desktop Entry]
 Name=npltz
 Comment=Free and open-source Nepali (Bikram Sambat) calendar for your terminal
 Exec=npltz
-Icon=utilities-terminal
+Icon=npltz
 Type=Application
 Terminal=true
 Categories=Utility;
@@ -185,14 +188,17 @@ https://github.com/harilvfs/npltz/issues
     #[cfg(target_os = "linux")]
     {
         if !is_termux() {
-            let desktop_dir = if is_root() {
-                PathBuf::from("/usr/share/applications")
+            let share_dir = if is_root() {
+                PathBuf::from("/usr/share")
             } else {
                 dirs::data_dir()
                     .unwrap_or_else(|| PathBuf::from("~/.local/share"))
-                    .join("applications")
             };
-            let desktop_path = desktop_dir.join("npltz.desktop");
+            let icon_path = share_dir.join("icons/hicolor/512x512/apps/npltz.png");
+            write_file(&icon_path, ICON_PNG, dry_run)?;
+            installed.push(format!("application icon → {}", icon_path.display()));
+
+            let desktop_path = share_dir.join("applications/npltz.desktop");
             write_file(&desktop_path, DESKTOP_FILE.as_bytes(), dry_run)?;
             installed.push(format!("desktop file → {}", desktop_path.display()));
         }

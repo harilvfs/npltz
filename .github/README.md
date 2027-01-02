@@ -1,6 +1,8 @@
 <p align="center">
-  <h1 align="center">npltz</h1>
+  <img src="../site/terminal.png" alt="npltz calendar terminal icon" width="112">
 </p>
+
+<h1 align="center">npltz</h1>
 
 <div align="center">
 

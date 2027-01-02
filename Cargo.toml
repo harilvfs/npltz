@@ -29,6 +29,7 @@ include = [
   "src",
   "Cargo.toml",
   ".github/README.md",
+  "site/terminal.png",
   "LICENSE",
   "calendar_data.json",
 ]
