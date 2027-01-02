@@ -191,8 +191,7 @@ https://github.com/harilvfs/npltz/issues
             let share_dir = if is_root() {
                 PathBuf::from("/usr/share")
             } else {
-                dirs::data_dir()
-                    .unwrap_or_else(|| PathBuf::from("~/.local/share"))
+                dirs::data_dir().unwrap_or_else(|| PathBuf::from("~/.local/share"))
             };
             let icon_path = share_dir.join("icons/hicolor/512x512/apps/npltz.png");
             write_file(&icon_path, ICON_PNG, dry_run)?;
